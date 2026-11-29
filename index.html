@@ -5154,12 +5154,12 @@ ${requirements || 'إذا لم يحدد المعلم نوع الأسئلة أو 
         const VisualEditor = (() => {
             const STORAGE = 'exam_visual_editor_v1';
             const itemSelector = '.mcq-item,.tf-row,.fill-row,.short-item,.essay-item';
-            const leafSelector = '.mcq-question,.tf-text,.short-question,.essay-question,.options-table td:not(.opt-empty)';
+            const leafSelector = '.mcq-question,.tf-text,.short-question,.essay-question,.options-table > tbody > tr > td:not(.opt-empty),.options-table > tr > td:not(.opt-empty)';
             const atoms = '[data-ve-latex],.math-expr,svg,img,.blank-dotted,.opt-label,.header-blank-short,.exam-graphic-block';
             const allowed = new Set(['B','STRONG','I','EM','U','S','STRIKE','SPAN','DIV','P','BR','FONT','SUB','SUP','UL','OL','LI','TABLE','TBODY','THEAD','TR','TD','TH']);
             const styles = ['font-family','font-size','font-weight','font-style','text-decoration','text-decoration-line','color','background-color','text-align','line-height','letter-spacing','margin-top','margin-bottom','direction'];
             const cache = new WeakMap(), history = [], future = [];
-            let model = {source:null, edits:{}, order:{}}, enabled=false, active=null, range=null, toolbar, pages, drag=null, resize=null, timer=null;
+            let model = {source:null, edits:{}, order:{}}, enabled=false, active=null, range=null, toolbar, pages, drag=null, resize=null, timer=null, pickingImage=false;
             let currentLanguage = () => document.documentElement.lang === 'en';
             const tr=(ar,en)=>currentLanguage()?en:ar;
             const copy = x=>JSON.parse(JSON.stringify(x));
@@ -5350,7 +5350,7 @@ ${requirements || 'إذا لم يحدد المعلم نوع الأسئلة أو 
             function insertNode(el,node,r){
                 if(!el?.isConnected||!r||!el.contains(r.commonAncestorContainer))return;
                 checkpoint();r.deleteContents();r.insertNode(node);r.setStartAfter(node);r.collapse(true);
-                const s=getSelection();s.removeAllRanges();s.addRange(r);store(el);remember();
+                el.focus({preventScroll:true});const s=getSelection();s.removeAllRanges();s.addRange(r);store(el);remember();
             }
             function insertTable(){
                 const el=selected();if(!el)return;
@@ -5364,11 +5364,11 @@ ${requirements || 'إذا لم يحدد المعلم نوع الأسئلة أو 
             function insertImage(){
                 const el=selected();if(!el)return;
                 const r=getSelection().rangeCount?getSelection().getRangeAt(0).cloneRange():null;
-                const picker=document.createElement('input');picker.type='file';picker.accept='image/png,image/jpeg,image/webp,image/gif';
+                const picker=document.createElement('input');picker.type='file';picker.accept='image/png,image/jpeg,image/webp,image/gif';pickingImage=true;clearTimeout(timer);picker.addEventListener('cancel',()=>{pickingImage=false;},{once:true});
                 picker.addEventListener('change',()=>{
-                    const f=picker.files?.[0];if(!f)return;
-                    if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type)||f.size>1400000){status(tr('اختر صورة PNG أو JPEG أو WebP أو GIF أصغر من 1.4 MB','Choose a PNG, JPEG, WebP or GIF smaller than 1.4 MB'));return;}
-                    const reader=new FileReader();reader.onload=()=>{const img=document.createElement('img');img.src=String(reader.result);img.dataset.veImage=img.src;img.className='ve-inline-image';img.contentEditable='false';insertNode(el,img,r);};reader.readAsDataURL(f);
+                    const f=picker.files?.[0];if(!f){pickingImage=false;return;}
+                    if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type)||f.size>1400000){pickingImage=false;status(tr('اختر صورة PNG أو JPEG أو WebP أو GIF أصغر من 1.4 MB','Choose a PNG, JPEG, WebP or GIF smaller than 1.4 MB'));return;}
+                    const reader=new FileReader();reader.onerror=()=>{pickingImage=false;status(tr('تعذر قراءة الصورة','Unable to read image'));};reader.onload=()=>{pickingImage=false;const img=document.createElement('img');img.src=String(reader.result);img.dataset.veImage=img.src;img.className='ve-inline-image';img.contentEditable='false';insertNode(el,img,r);};reader.readAsDataURL(f);
                 });picker.click();
             }
             function move(from,to){
@@ -5407,7 +5407,7 @@ ${requirements || 'إذا لم يحدد المعلم نوع الأسئلة أو 
                 document.addEventListener('selectionchange',remember);
                 pages.addEventListener('click',e=>{if(enabled&&e.target.closest('[data-question-index]'))e.stopPropagation();},true);
                 pages.addEventListener('focusin',remember);
-                pages.addEventListener('focusout',e=>{if(!enabled||!e.target.closest('[data-ve-key]'))return;if(toolbar.contains(e.relatedTarget))return;clearTimeout(timer);timer=setTimeout(()=>{if(!pages.contains(document.activeElement)&&!toolbar.contains(document.activeElement))reflow();},250);});
+                pages.addEventListener('focusout',e=>{if(!enabled||pickingImage||!e.target.closest('[data-ve-key]'))return;if(toolbar.contains(e.relatedTarget))return;clearTimeout(timer);timer=setTimeout(()=>{if(!pickingImage&&!pages.contains(document.activeElement)&&!toolbar.contains(document.activeElement))reflow();},250);});
                 let lastInput=0,lastKey='';
                 pages.addEventListener('beforeinput',e=>{
                     const el=e.target.closest('[data-ve-key]');if(!enabled||!el)return;
