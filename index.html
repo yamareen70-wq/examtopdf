@@ -1695,7 +1695,22 @@ html[data-theme=light]{color-scheme:light}
 .preview-page-tools #preview-edit-toggle{background:var(--ui-emerald-soft);color:var(--ui-green-text)!important}.preview-page-tools #preview-edit-toggle[aria-pressed=true]{background:var(--ui-emerald);color:var(--ui-on-accent)!important}
 [data-theme=dark] .tab-btn.active:hover{background:var(--ui-emerald-soft);color:var(--ui-green-text)}
 #exam-pages-container{color-scheme:light}
-}</style></head>
+}</style><style id="header-template-css">
+.header-text,.info-section{font-weight:var(--header-weight,bold);line-height:var(--header-line-height,1.42)}
+.header-text p{font-weight:inherit;line-height:inherit}
+.header-container.pos-right,.header-container.pos-left,.header-container.pos-both,.header-container.pos-top-center{gap:var(--header-gap,8px)}
+.header-container{min-width:0}.header-text{min-width:0;overflow-wrap:anywhere}
+#tab-media[hidden]{display:none!important}
+.plain-clipboard-tools{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+#plain-paste-dialog{width:min(620px,94vw);padding:16px;border:1px solid var(--ui-border);border-radius:12px;color:var(--ui-text);background:var(--ui-panel)}
+#plain-paste-dialog::backdrop{background:#0007}
+#plain-paste-input{width:100%;min-height:140px;max-height:45vh;resize:vertical}
+@media screen{.tabs-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+#preview-edit-dialog{color:var(--ui-text)!important;background:var(--ui-panel)!important;max-height:90dvh;overflow:auto}
+#preview-edit-dialog button{background:var(--ui-soft);border:1px solid var(--ui-border);color:var(--ui-text);padding:8px;border-radius:6px}
+#preview-edit-text{min-height:140px!important;max-height:42dvh}}
+</style>
+</head>
 <body>
 
     <!-- =====================================================================
@@ -1776,10 +1791,6 @@ html[data-theme=light]{color-scheme:light}
                     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                     <span>الاختيارات والفواصل</span>
                 </button>
-                <button type="button" class="tab-btn" data-tab="tab-media" role="tab">
-                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    <span>الصور وSVG</span>
-                </button>
             </nav>
 
             <!-- محتوى التبويبات -->
@@ -1789,37 +1800,17 @@ html[data-theme=light]{color-scheme:light}
                      التبويب 1: الأسئلة (Questions Editor)
                      ========================================================= -->
                 <section id="tab-questions" class="tab-pane active">
-                    <div class="ui-section" style="margin-bottom:10px;">
-                        <div class="ui-section-title"><span>إعدادات طلب إنشاء الامتحان من الذكاء الاصطناعي</span></div>
-                        <label class="field-label" for="prompt-requirements">تفاصيل نوع الأسئلة وعددها وتوزيع العلامات (اختياري):</label>
-                        <textarea id="prompt-requirements" class="questions-textarea" style="min-height:95px" placeholder="مثال: 10 اختيار من متعدد × علامتين، 4 أسئلة قصيرة × 3 علامات، سؤالان إنشائيان × 5 علامات. مستوى الصعوبة متوسط."></textarea>
-                        <p class="guide-note">أرفق الكتاب المدرسي، واكتب مواصفات الامتحان هنا، ثم انسخ البرومبت. سيُطلب من النموذج إخراج الأسئلة بصيغة جاهزة للصق في المحوّل، مع إنشاء رسومات SVG تلقائياً للفقرات التي تحتاج إليها.</p>
-                    </div>
                     <div style="display:flex; flex-wrap:wrap; gap:6px;">
                         <button type="button" id="load-sample-btn" class="btn btn-soft-emerald btn-xs" style="flex:1;">تحميل مثال تجريبي شامل</button>
-                        <button type="button" id="copy-prompt-btn" class="btn btn-soft-indigo btn-xs" style="flex:1;">نسخ برومبت إنشاء الامتحان</button>
+
                         <button type="button" id="clear-questions-btn" class="btn btn-soft-danger btn-xs">مسح النص</button>
                     </div>
 
-                    <div class="workspace-heading">٢. نص الامتحان</div><div class="snippet-toolbar" dir="ltr" title="إدراج سريع للرموز الرياضية والوسوم عند المؤشر">
-                        <button type="button" class="snip-btn" data-snippet="$\frac{}{}$" data-cursor="7">\frac{}{}</button>
-                        <button type="button" class="snip-btn" data-snippet="$\sqrt{}$" data-cursor="7">\sqrt{}</button>
-                        <button type="button" class="snip-btn" data-snippet="$\sqrt[3]{}$" data-cursor="10">\sqrt[3]{}</button>
-                        <button type="button" class="snip-btn" data-snippet="$x^{}$" data-cursor="4">x^{}</button>
-                        <button type="button" class="snip-btn" data-snippet="$\lim_{x \to }$" data-cursor="13">\lim</button>
-                        <button type="button" class="snip-btn" data-snippet="$f(x) = \begin{cases}  & , x < 0 \\  & , x \ge 0 \end{cases}$" data-cursor="23">{cases</button>
-                        <button type="button" class="snip-btn" data-snippet="$|x|$" data-cursor="2">|x|</button>
-                        <button type="button" class="snip-btn" data-snippet="$\pi$" data-cursor="4">π</button>
-                        <button type="button" class="snip-btn" data-snippet="$\le$" data-cursor="4">≤</button>
-                        <button type="button" class="snip-btn" data-snippet="$\ge$" data-cursor="4">≥</button>
-                        <button type="button" class="snip-btn" data-snippet="$\infty$" data-cursor="7">∞</button>
-                        <button type="button" class="snip-btn" data-snippet="$^\circ$" data-cursor="7">°</button>
-                        <button type="button" class="snip-btn tag-btn" data-snippet=" [space: 70px]" data-cursor="14">[space: 70px]</button>
-                        <button type="button" class="snip-btn tag-btn" id="quick-svg-snip-btn">[svg]</button>
-                    </div>
+                    <div class="workspace-heading">٢. نص الامتحان</div>
+                    <div class="plain-clipboard-tools"><button type="button" id="copy-questions-text" class="btn btn-outline btn-xs">نسخ النص</button><button type="button" id="paste-questions-text" class="btn btn-outline btn-xs">لصق النص</button></div>
 
                     <textarea id="questions-input" dir="rtl" spellcheck="false" class="questions-textarea custom-scroll"
-                        placeholder="الصق هنا أسئلة الامتحان من Gemini مع معادلات $...$ ورسومات [svg]...[/svg]، أو اضغط Ctrl+V للصق لقطة شاشة مباشرة..."></textarea>
+                        placeholder="الصق نص الأسئلة هنا، بما فيه المعادلات $...$ ورسومات SVG، أو الصق صورة مباشرة."></textarea>
 
                     <div class="ui-section solution-sidebar-section" id="solution-sidebar-section">
                         <div class="ui-section-title"><span>مساحة الحل لكل فقرة</span></div>
@@ -1865,6 +1856,18 @@ html[data-theme=light]{color-scheme:light}
                      التبويب 2: الترويسة والتذييل (Header & Footer)
                      ========================================================= -->
                 <section class="tab-pane" id="tab-header">
+<div class="ui-section" id="header-template-section">
+<div class="ui-section-title"><span>قوالب الترويسة</span></div>
+<label class="field-label" for="cfg-header-template">اختر قالب الترويسة:</label>
+<select class="ui-select" id="cfg-header-template">
+<option value="main">قالب امتحان رئيسي</option>
+<option value="midterm">قالب امتحان نصفي</option>
+<option value="monthly">قالب امتحان شهري</option>
+<option value="quiz">قالب امتحان قصير</option>
+<option value="none">بدون ترويسة</option>
+</select>
+<p class="guide-note">تُحفظ تعديلات كل قالب تلقائياً. يمكنك تعديل النصوص والشعار والبيانات في أي وقت.</p>
+</div>
 <!-- شعار الوزارة -->
 <div class="ui-section">
 <div class="ui-section-title">
@@ -2383,7 +2386,7 @@ html[data-theme=light]{color-scheme:light}
                 <!-- =========================================================
                      التبويب 5: الصور وSVG (Images & SVG Manager)
                      ========================================================= -->
-                <section id="tab-media" class="tab-pane">
+                <section id="tab-media" class="tab-pane" hidden inert aria-hidden="true">
                     <div class="ui-section">
                         <div class="ui-section-title">
                             <span>مدير الصور المرفقة (GeoGebra / كتاب)</span>
@@ -2466,8 +2469,13 @@ html[data-theme=light]{color-scheme:light}
         <dialog id="preview-edit-dialog" dir="rtl" class="no-print" style="width:min(680px,92vw);border:1px solid #94a3b8;border-radius:12px;padding:18px;color:inherit;background:var(--panel-bg,#fff)">
 <h3 id="preview-edit-heading">تحرير النص</h3><p id="preview-edit-hint"></p>
 <textarea id="preview-edit-text" class="questions-textarea" style="width:100%;min-height:220px" spellcheck="false"></textarea>
-<div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><button type="button" id="preview-edit-math">إدراج معادلة</button><button type="button" id="preview-edit-save">حفظ التعديل</button><button type="button" id="preview-edit-cancel">إلغاء</button></div>
-<div id="preview-edit-error" role="alert" style="color:#b91c1c"></div></dialog></main>
+<div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><button type="button" id="preview-edit-copy">نسخ النص</button><button type="button" id="preview-edit-paste">لصق النص</button><button type="button" id="preview-edit-math">إدراج معادلة</button><button type="button" id="preview-edit-save">حفظ التعديل</button><button type="button" id="preview-edit-cancel">إلغاء</button></div>
+<div id="preview-edit-error" role="alert" style="color:#b91c1c"></div></dialog>
+<dialog id="plain-paste-dialog" class="no-print" role="dialog" aria-labelledby="plain-paste-heading">
+<h3 id="plain-paste-heading">لصق النص</h3><p>الصق النص من الحافظة ثم اضغط إدراج النص.</p>
+<textarea id="plain-paste-input" class="questions-textarea" rows="7" dir="auto" spellcheck="false"></textarea>
+<div class="plain-clipboard-tools"><button type="button" id="plain-paste-confirm" class="btn btn-emerald">إدراج النص</button><button type="button" id="plain-paste-cancel" class="btn btn-outline">إلغاء</button></div>
+</dialog></main>
     </div>
 
     <!-- نافذة تذكير الطباعة -->
@@ -3210,6 +3218,7 @@ html[data-theme=light]{color-scheme:light}
             logoSize: 78,
 
             // الترويسة
+            headerTemplate: 'main',
             line1: 'وزارة التربية والتعليم وتنمية الموارد البشرية',
             line2: 'مديرية التربية والتعليم للواء الشونة الجنوبية',
             line3: 'مدرسة النهضة الثانوية الشاملة للبنين',
@@ -3496,8 +3505,25 @@ ${SVG_PRESETS.triangle}
                 .replace(/"/g, '&quot;');
         }
 
+        const HEADER_PROFILE_KEYS = ['line1','line2','line3','line4','line5','line6','line7','line8','subject','grade','duration','day','year','blankStyle','showExamRow','showSubject','showDuration','showStudentRow','showStudentName','showGrade','showDateDay','showDay','showDate','headerAlign','headerLineHeight','headerGap','headerBold','headerSize','showLogo','logoPos','logoSize','sepStyle','sepWidth','sepMarginTop','sepMarginBottom','sepColor'];
+        const HEADER_PRESET_NAMES = ['main','midterm','monthly','quiz','none'];
+        function headerSnapshot(config) {
+            return Object.fromEntries(HEADER_PROFILE_KEYS.map(key=>[key,config[key] ?? DEFAULT_CONFIG[key]]));
+        }
+        function headerPreset(id,seed=DEFAULT_CONFIG) {
+            const base=headerSnapshot(DEFAULT_CONFIG);
+            for(const key of ['line1','line2','line3','subject','grade','year','showLogo','logoPos','logoSize'])base[key]=seed[key]??base[key];
+            if(id==='midterm')Object.assign(base,{line4:'امتحان منتصف الفصل الدراسي',duration:'',showDay:false});
+            if(id==='monthly')Object.assign(base,{line4:'الامتحان الشهري',duration:'',showDay:false});
+            if(id==='quiz')Object.assign(base,{line1:'',line2:'',line4:'امتحان قصير',duration:'',showLogo:false,showDuration:false,showDay:false,headerSize:11,headerLineHeight:1.2,headerGap:4});
+            return base;
+        }
         function saveConfig() {
-            safeSet(STORAGE_KEYS.CONFIG, JSON.stringify(state.cfg));
+            const c=state.cfg;
+            if(!HEADER_PRESET_NAMES.includes(c.headerTemplate))c.headerTemplate='main';
+            if(!c.headerProfiles||typeof c.headerProfiles!=='object'||Array.isArray(c.headerProfiles))c.headerProfiles={};
+            if(c.headerTemplate!=='none')c.headerProfiles[c.headerTemplate]=headerSnapshot(c);
+            safeSet(STORAGE_KEYS.CONFIG, JSON.stringify(c));
         }
 
         function insertAtTextareaCursor(snippet, cursorOffset = null) {
@@ -3592,7 +3618,8 @@ ${SVG_PRESETS.triangle}
             root.classList.add(`mcq-border-${c.mcqBorderStyle}`);
 
             const sepEl = document.getElementById('exam-sep-el');
-            sepEl.classList.toggle('sep-none', c.sepStyle === 'none');
+            sepEl.classList.toggle('sep-none', c.sepStyle === 'none' || c.headerTemplate==='none');
+            sepEl.style.display=c.headerTemplate==='none'?'none':'';
         }
 
         /* ============================================================================
@@ -3600,12 +3627,14 @@ ${SVG_PRESETS.triangle}
            ============================================================================ */
         function buildHeaderHtml() {
             const c = state.cfg;
+            if(c.headerTemplate==='none')return '';
             const lines = [c.line1, c.line2, c.line3, c.line4, c.line5, c.line6, c.line7, c.line8]
                 .map((x,i) => ({value:String(x || '').trim(),key:'line'+(i+1)}))
                 .filter(x=>x.value);
 
             const textHtml = `<div class="header-text">${lines.map(l => `<p data-preview-config="${l.key}">${escapeHtml(l.value)}</p>`).join('')}</div>`;
             const hasActiveLogo = Boolean(c.showLogo && state.logoDataUrl);
+            if(!lines.length&&!hasActiveLogo)return '';
 
             // إذا لم يُرفع شعار أو كان مخفياً، تأخذ نصوص الترويسة العرض الكامل بلا أي فراغات
             if (!hasActiveLogo) {
@@ -3636,6 +3665,7 @@ ${SVG_PRESETS.triangle}
 
         function buildInfoHtml() {
             const c = state.cfg;
+            if(c.headerTemplate==='none')return '';
             const rows = [];
 
             // الصف الأول: المبحث + الصف والشعبة + المدة
@@ -4676,6 +4706,8 @@ ${SVG_PRESETS.triangle}
             try {
                 const cfg = JSON.parse(safeGet(STORAGE_KEYS.CONFIG) || '{}');
                 state.cfg = { ...DEFAULT_CONFIG, ...cfg };
+                if(!HEADER_PRESET_NAMES.includes(state.cfg.headerTemplate))state.cfg.headerTemplate='main';
+                if(!state.cfg.headerProfiles||typeof state.cfg.headerProfiles!=='object'||Array.isArray(state.cfg.headerProfiles))state.cfg.headerProfiles={};
                 for (const side of ['Top','Right','Bottom','Left']) { const k = 'pageMargin' + side; if (!(k in cfg)) state.cfg[k] = Number(cfg.pageMargin ?? DEFAULT_CONFIG.pageMargin); }
             } catch (_) { state.cfg = { ...DEFAULT_CONFIG }; }
             const storedLogo = safeGet(STORAGE_KEYS.LOGO);
@@ -4700,6 +4732,7 @@ ${SVG_PRESETS.triangle}
 
         function bindConfigControls() {
             for (const key of Object.keys(DEFAULT_CONFIG)) {
+                if(key==='headerTemplate')continue;
                 const el = document.getElementById('cfg-' + kebabCase(key));
                 if (!el) continue;
                 const update = () => {
@@ -4786,15 +4819,24 @@ ${SVG_PRESETS.triangle}
                 showToast('لا توجد أسطر تحتوي على نص لحذفها', 'info');
             });
             document.getElementById('reset-header-default-btn')?.addEventListener('click', () => {
-                const keys = ['line1','line2','line3','line4','line5','line6','line7','line8','showExamRow','showSubject','showDuration','showStudentRow','showStudentName','showGrade','showDateDay','showDay','showDate','headerAlign','headerLineHeight','headerGap','headerBold','headerSize','showLogo','logoPos','logoSize','sepStyle','sepWidth','sepMarginTop','sepMarginBottom','sepColor'];
-                keys.forEach(key => { state.cfg[key] = DEFAULT_CONFIG[key]; });
-                state.logoDataUrl = DEFAULT_LOGO; safeRemove(STORAGE_KEYS.LOGO);
+                if(state.cfg.headerTemplate==='none')state.cfg.headerTemplate='main';
+                Object.assign(state.cfg,headerPreset(state.cfg.headerTemplate));
                 syncControlsFromState();
                 refreshHeaderLineRows();
                 saveConfig(); renderExam();
                 showToast('تمت استعادة إعدادات الترويسة الافتراضية');
             });
             refreshHeaderLineRows();
+            const templateControl=document.getElementById('cfg-header-template');
+            templateControl.addEventListener('change',()=>{
+                const next=templateControl.value;
+                if(!HEADER_PRESET_NAMES.includes(next)||next===state.cfg.headerTemplate)return;
+                saveConfig();
+                const c=state.cfg,seed=c.headerProfiles.main||headerSnapshot(DEFAULT_CONFIG);
+                c.headerTemplate=next;
+                if(next!=='none')Object.assign(c,headerPreset(next,seed),c.headerProfiles[next]||{});
+                syncControlsFromState();refreshHeaderLineRows();saveConfig();renderExam();
+            });
             document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
                 document.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x === btn));
                 document.querySelectorAll('.tab-pane').forEach(x => x.classList.toggle('active', x.id === btn.dataset.tab));
@@ -4839,53 +4881,6 @@ ${SVG_PRESETS.triangle}
                 state.questionsText = SAMPLE_EXAM_TEXT;
                 document.getElementById('questions-input').value = state.questionsText;
                 safeSet(STORAGE_KEYS.QUESTIONS, state.questionsText); renderExam();
-            });
-            document.getElementById('copy-prompt-btn').addEventListener('click', () => {
-                const requirements = (document.getElementById('prompt-requirements')?.value || '').trim();
-                const prompt = `أنت خبير في إعداد الامتحانات المدرسية. سيزوّدك المعلم بالكتاب المدرسي، ثم يحدد نوع الأسئلة وعددها وتوزيع العلامات.
-
-المصدر العلمي الحصري: الكتاب المدرسي المرفق فقط. لا تستخدم معلومات أو أسئلة من خارج الكتاب. لا تخترع حقائق أو إجابات لا يدعمها الكتاب.
-
-مواصفات المعلم:
-${requirements || 'إذا لم يحدد المعلم نوع الأسئلة أو عددها أو توزيع العلامات، فاطلب منه هذه التفاصيل قبل إنشاء الامتحان. لا تبدأ بالتأليف قبل اكتمالها.'}
-
-قواعد إعداد الأسئلة:
-1. التزم بأفكار الكتاب ومصطلحاته، ويمكن صياغة السؤال بأسلوب جديد دون تغيير الفكرة العلمية.
-2. نوّع الأسئلة وفق الأنواع التي طلبها المعلم فقط، والتزم بالعدد المحدد لكل نوع.
-3. لا تكرر الفكرة نفسها في أكثر من سؤال إلا إذا طلب المعلم ذلك.
-4. احسب علامات كل سؤال وفق توزيع المعلم، واجعل مجموع العلامات مطابقاً للمجموع المطلوب. أظهر علامة كل سؤال بوضوح.
-5. اجعل صياغة الأسئلة واضحة ومباشرة ومناسبة للصف، ولا تضع إجابات أو تلميحات داخل نص السؤال.
-6. في الاختيار من متعدد: اكتب كل فقرة في سطر مستقل، ثم الخيارات الأربعة في سطر تالٍ بصيغة a) ... b) ... c) ... d) ...، واجعل إجابة واحدة صحيحة فقط، ووازن مواضع الإجابات الصحيحة.
-7. في أسئلة الصح والخطأ، أكمل الفراغ، علّل، قارن، اذكر، فسّر، والمسائل: استخدم عنواناً واضحاً لكل سؤال، واترك مساحة مناسبة للإجابة عند الحاجة.
-8. في المواد التي تتضمن معادلات أو رموزاً رياضية، استخدم LaTeX داخل $...$، ولا تضعه حول النص العادي.
-9. باستثناء رسومات SVG المطلوبة، لا تضف جداول أو تنسيقات معقدة غير مطلوبة؛ استخدم تنسيقاً نصياً منظماً يستطيع محوّل الامتحانات قراءته.
-10. لا تكتب مقدمة أو شرحاً خارج محتوى الامتحان.
-
-
-قواعد الرسومات التعليمية الإلزامية:
-1. افحص كل فقرة قبل إخراجها. إذا كانت تحتاج شكلاً لفهمها أو حلها، أو تشير إلى الشكل المجاور أو الرسم الآتي، فأدرج رسماً فعلياً لها. لا تضف رسومات زخرفية أو رسومات للأسئلة التي لا تحتاجها. التزم بالرسومات والمفاهيم التي يدعمها الكتاب ومواصفات المعلم.
-2. أنشئ الرسومات بصيغة SVG مستقلة ومكتملة داخل الوسم [svg | 220px | left] ... [/svg]، وليس بصورة خارجية أو رابط أو وصف نصي أو Mermaid. استخدم center بدلاً من left للرسومات العريضة، ويمكن اختيار عرض مناسب مثل 180px أو 320px أو 480px.
-3. ضع الرسم في سطر مستقل مباشرة بعد نص الفقرة المعنية وقبل خياراتها أو وسم مساحة الحل. إذا كانت الخيارات نفسها رسومات، ضع SVG الخاص بكل خيار بعد رمزه في السطر نفسه. لا تجمع الرسومات في نهاية الامتحان.
-4. استخدم عناصر SVG القياسية مثل svg وg وpath وline وpolyline وpolygon وrect وcircle وellipse وtext وtspan. عرّف xmlns وviewBox، واستخدم خصائص fill وstroke وstroke-width وfont-size مباشرة. لا تستخدم script أو style أو foreignObject أو صوراً أو خطوطاً خارجية. لا تستخدم LaTeX داخل SVG؛ استخدم نصوصاً ورموز Unicode واضحة. اهرب & و< داخل النصوص وفق XML.
-5. اجعل الرسم مناسباً للطباعة بالأبيض والأسود: خلفية بيضاء أو شفافة، خطوط سوداء واضحة، تسميات مقروءة، تباين جيد، وهوامش داخلية تمنع قص العناصر. لا تعتمد على اللون وحده لتمييز العناصر.
-6. في الرياضيات: تحقق من الإحداثيات والتدريج والمنحنيات والتقاطعات والأطوال والزوايا. في الفيزياء: تحقق من توصيل الدارات واتجاه الأسهم والقوى والأشعة. في الكيمياء والأحياء وعلوم الأرض والجغرافيا: ارسم الأجزاء والعلاقات العلمية كما يدعمها الكتاب. في الإحصاء: طابق الأعمدة والنقاط والقطاعات مع القيم المعطاة. لا تخترع تفاصيل غير مدعومة بالمصدر.
-7. لا تضع الإجابة المطلوبة داخل الرسم ولا تكشف الجزء الذي يُطلب من الطالب تسميته أو حسابه. استخدم حروفاً أو أرقاماً مرجعية عند الحاجة. إذا طلب السؤال من الطالب إكمال رسم، أظهر المعطيات فقط واترك الجزء المطلوب فارغاً.
-8. مثال بنيوي لفقرة هندسية (لشرح التنسيق فقط، لا تنسخه كسؤال إلا إذا وافق المصدر):
-1. في المثلث القائم المجاور، أوجد طول الوتر.
-[svg | 200px | left]<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 160"><path d="M35 125 L35 35 L155 125 Z" fill="none" stroke="black" stroke-width="2"/><path d="M35 113 H47 V125" fill="none" stroke="black"/><text x="24" y="80" font-size="14" text-anchor="end">3</text><text x="95" y="145" font-size="14" text-anchor="middle">4</text></svg>[/svg]
-[space: 80px]
-9. راجع كل رسم قبل التسليم: صحة XML، اكتمال الوسوم، تطابق الرسم مع السؤال والمعطيات، وضوح التسميات، وعدم كشف الإجابة. لا تترك وسماً فارغاً أو نقاط حذف مكان الرسم. إذا تعذر تمثيل شكل ضروري بدقة من المصدر، اختر سؤالاً آخر يحقق الهدف نفسه دون اختلاق شكل.
-
-تنسيق الإخراج الإلزامي الجاهز للنسخ واللصق:
-- ابدأ مباشرة بعنوان: السؤال الأول: ... (عدد العلامات).
-- افصل بين الأسئلة الرئيسية بسطر فارغ.
-- اكتب الخيارات الأربعة في سطر مستقل بعد نص كل فقرة اختيار من متعدد.
-- استخدم [space: 80px] فقط عندما يحتاج السؤال إلى مساحة حل فعلية.
-- ضع في نهاية النص عنواناً مستقلاً: مفتاح الإجابات النموذجي، ثم الإجابات مرقمة.
-- أخرج النص النهائي داخل كتلة نصية واحدة قابلة للنسخ، دون Markdown إضافي أو تعليق قبلها أو بعدها.
-
-قبل التسليم، راجع عدد الأسئلة والفقرات والعلامات ومجموعها، وتأكد من أن كل سؤال مستند إلى الكتاب وأن التنسيق متوافق مع محوّل الامتحانات.`;
-                copyTextToClipboard(prompt); showToast('تم نسخ البرومبت المحدّث');
             });
             document.getElementById('clear-questions-btn').addEventListener('click', () => document.getElementById('clear-modal').classList.remove('hidden'));
             document.getElementById('cancel-clear-btn').addEventListener('click', () => document.getElementById('clear-modal').classList.add('hidden'));
@@ -4951,7 +4946,7 @@ ${requirements || 'إذا لم يحدد المعلم نوع الأسئلة أو 
                 saveConfig(); syncControlsFromState(); renderExam();
             });
             document.getElementById('preset-default-btn').addEventListener('click', () => {
-                state.cfg = { ...DEFAULT_CONFIG }; saveConfig(); syncControlsFromState(); renderExam();
+                state.cfg = { ...DEFAULT_CONFIG, headerProfiles:state.cfg.headerProfiles }; saveConfig(); syncControlsFromState(); renderExam();
             });
        
             // إعدادات حجم الورقة وعدد الصفحات: تحديث فوري للمعاينة.
@@ -5122,6 +5117,43 @@ ${requirements || 'إذا لم يحدد المعلم نوع الأسئلة أو 
         }
 
 
+        function bindPlainClipboard(){
+            const dialog=document.getElementById('plain-paste-dialog'),pasteField=document.getElementById('plain-paste-input');
+            let pending=null;
+            const tr=(ar,en)=>document.documentElement.lang==='en'?en:ar;
+            function replace(target,start,end,value){
+                target.focus();target.setRangeText(value,start,end,'end');target.dispatchEvent(new Event('input',{bubbles:true}));
+            }
+            function bind(copyId,pasteId,fieldId){
+                const target=document.getElementById(fieldId),copy=document.getElementById(copyId),paste=document.getElementById(pasteId);
+                for(const b of [copy,paste])b.addEventListener('mousedown',e=>e.preventDefault());
+                copy.onclick=async()=>{
+                    const a=target.selectionStart,b=target.selectionEnd,value=a!==b?target.value.slice(a,b):target.value;
+                    if(!value)return;
+                    let ok=false;
+                    try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);ok=true;}}catch(_){}
+                    if(!ok){
+                        target.focus();target.setSelectionRange(a!==b?a:0,a!==b?b:target.value.length);
+                        try{ok=document.execCommand('copy');}catch(_){}
+                        target.setSelectionRange(a,b);
+                    }
+                    showToast(ok?tr('تم نسخ النص','Text copied'):tr('تعذر النسخ؛ حدد النص وانسخه يدوياً','Copy failed; select and copy the text manually'),ok?'success':'error');
+                };
+                paste.onclick=async()=>{
+                    const start=target.selectionStart,end=target.selectionEnd;
+                    try{if(navigator.clipboard?.readText){const value=await navigator.clipboard.readText();if(value){replace(target,start,end,value);return;}}}catch(_){}
+                    pending={target,start,end};pasteField.value='';dialog.showModal();pasteField.focus();
+                };
+            }
+            bind('copy-questions-text','paste-questions-text','questions-input');
+            bind('preview-edit-copy','preview-edit-paste','preview-edit-text');
+            document.getElementById('plain-paste-cancel').onclick=()=>{pending=null;dialog.close();};
+            document.getElementById('plain-paste-confirm').onclick=()=>{
+                const p=pending,value=pasteField.value;pending=null;dialog.close();if(p&&value)replace(p.target,p.start,p.end,value);
+            };
+            dialog.addEventListener('cancel',()=>{pending=null;});
+        }
+
         function bindPreviewEditor() {
             const toggle=document.getElementById('preview-edit-toggle'), pages=document.getElementById('exam-pages-container');
             const dialog=document.getElementById('preview-edit-dialog'), field=document.getElementById('preview-edit-text'), error=document.getElementById('preview-edit-error');
@@ -5187,6 +5219,7 @@ ${requirements || 'إذا لم يحدد المعلم نوع الأسئلة أو 
             syncControlsFromState();
             bindInterface();
             bindPreviewEditor();
+            bindPlainClipboard();
             renderImageManager();
             renderExam();
         }
@@ -5194,6 +5227,6 @@ ${requirements || 'إذا لم يحدد المعلم نوع الأسئلة أو 
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initializeApp, { once: true });
         else initializeApp();
     </script>
-<script>(()=>{const panel=document.getElementById('control-panel'), heading=document.getElementById('workspace-heading');const names=['١. إعداد الأسئلة','٢. الترويسة والتذييل','٣. تنسيق الصفحة','٤. الاختيارات والفواصل','٥. الصور والرسومات'];document.querySelectorAll('.tab-btn').forEach((b,i)=>{b.addEventListener('click',()=>{heading.textContent=names[i];document.querySelector('.tabs-content').scrollTop=0;document.querySelectorAll('.tab-btn').forEach(x=>x.setAttribute('aria-selected',String(x===b)));});b.setAttribute('aria-selected',String(b.classList.contains('active')));});document.querySelectorAll('.tab-pane > .ui-section').forEach(section=>{const title=section.querySelector(':scope > .ui-section-title');if(!title)return;const b=document.createElement('button');b.type='button';b.className='ui-fold';b.textContent='−';b.setAttribute('aria-label','طي أو توسيع القسم');b.setAttribute('aria-expanded','true');b.addEventListener('click',()=>{const folded=section.classList.toggle('ui-folded');b.textContent=folded?'+':'−';b.setAttribute('aria-expanded',String(!folded));});title.append(b);});function openQuestions(){panel.classList.remove('collapsed');document.querySelector('[data-tab="tab-questions"]').click();}document.getElementById('ui-questions').onclick=()=>{openQuestions();document.getElementById('questions-input').focus();};document.getElementById('ui-solution').onclick=()=>{openQuestions();const section=document.getElementById('solution-sidebar-section');if(section.classList.contains('ui-folded'))section.querySelector('.ui-fold').click();section.scrollIntoView({block:'nearest'});};document.getElementById('ui-preview').onclick=()=>{panel.classList.add('collapsed');document.getElementById('zoom-fit-btn').click();};})();</script>
-<script>(()=>{const dict={"محوّل الامتحانات إلى PDF وفق النموذج المدرسي": "School Exam PDF Converter", "محوّل الامتحانات": "Exam Converter", "الأسئلة": "Questions", "مساحة الحل": "Answer space", "المعاينة": "Preview", "المعاينة:": "Preview:", "ملاءمة": "Fit", "طباعة / حفظ PDF": "Print / Save PDF", "الترويسة والتذييل": "Header & footer", "الإطار والخط": "Frame & font", "الاختيارات والفواصل": "Choices & separators", "الصور وSVG": "Images & SVG", "١. إعداد الأسئلة": "1. Question setup", "٢. الترويسة والتذييل": "2. Header & footer", "٣. تنسيق الصفحة": "3. Page formatting", "٤. الاختيارات والفواصل": "4. Choices & separators", "٥. الصور والرسومات": "5. Images & diagrams", "إعدادات طلب إنشاء الامتحان من الذكاء الاصطناعي": "AI exam generation settings", "تفاصيل نوع الأسئلة وعددها وتوزيع العلامات (اختياري):": "Question types, counts and marks (optional):", "تحميل مثال تجريبي شامل": "Load sample exam", "نسخ برومبت إنشاء الامتحان": "Copy exam prompt", "مسح النص": "Clear text", "٢. نص الامتحان": "2. Exam text", "مساحة الحل لكل فقرة": "Answer space per item", "حدد الفقرة المطلوب تعديل مساحة حلها:": "Select an item:", "لا توجد فقرات بعد": "No items yet", "المساحة (px):": "Space (px):", "قيمة دقيقة (px):": "Exact value (px):", "زيادة المساحة + 20": "Increase space + 20", "تقليل المساحة − 20": "Decrease space − 20", "اختر أي فرع من المعاينة مباشرة أو من القائمة لتعديل مساحة حله.": "Select an item in the preview or list to adjust its answer space.", "تراجع عن آخر تعديل": "Undo last change", "إعادة مساحة الفقرة إلى صفر": "Reset item space to zero", "إظهار مفتاح الإجابات النموذجي في صفحة مستقلة بالآخر": "Show answer key on a separate final page", "الترويسة والشعار": "Header & logo", "غير معروض (افتراضي)": "Hidden (default)", "لا يوجد": "None", "شعار": "Logo", "رفع شعار الوزارة": "Upload ministry logo", "حذف الشعار": "Remove logo", "الشعار الافتراضي": "Default logo", "إظهار الشعار في الترويسة": "Show header logo", "موقع الشعار:": "Logo position:", "يمين الترويسة": "Header right", "يسار الترويسة": "Header left", "وسط أعلى الترويسة": "Top center", "يمين ويسار الترويسة": "Both sides", "حجم الشعار:": "Logo size:", "نصوص الترويسة": "Header text", "حذف": "Remove", "إضافة سطر للترويسة": "Add header line", "حذف آخر سطر": "Remove last line", "استعادة الترويسة الافتراضية": "Restore default header", "ارتفاع أسطر الترويسة:": "Header line height:", "المسافة بين الشعار والنص:": "Logo spacing:", "جعل نص الترويسة عريضاً": "Bold header text", "بيانات الامتحان والطالب": "Exam & student details", "بيانات الامتحان": "Exam details", "إظهار السطر": "Show row", "المبحث:": "Subject:", "إظهار": "Show", "مدة الامتحان:": "Duration:", "الصف والشعبة:": "Grade & section:", "بيانات الطالب والتاريخ": "Student & date", "إظهار اسم الطالب": "Show student name", "اليوم (اتركه فارغاً للتعبئة):": "Day (leave blank to fill in):", "السنة / التاريخ:": "Year / date:", "إظهار خانتي اليوم والتاريخ": "Show day and date fields", "نمط خانات التعبئة:": "Blank field style:", "خط منقّط": "Dotted line", "فراغ بدون تسطير": "Blank without underline", "الخط الفاصل أسفل الترويسة": "Header separator", "نوع الخط:": "Font family:", "متصل (Solid)": "Solid", "مزدوج (Double)": "Double", "متقطع (Dashed)": "Dashed", "منقّط (Dotted)": "Dotted", "بدون خط فاصل": "No separator", "السماكة:": "Thickness:", "المسافة فوق الفاصل:": "Space above separator:", "المسافة أسفل الفاصل:": "Space below separator:", "اللون:": "Color:", "التذييل وبيانات المعلم": "Footer & teacher details", "إظهار التذييل": "Show footer", "خط علوي للتذييل": "Footer top line", "موضع التذييل:": "Footer position:", "بعد آخر سؤال مباشرة": "After last question", "مثبّت أسفل الصفحة": "Fixed at page bottom", "عبارة الختام:": "Closing phrase:", "عبارة تمنٍّ (اختياري):": "Good wishes (optional):", "تسمية المعلم:": "Teacher label:", "اسم المعلم:": "Teacher name:", "تخصيص إطار الصفحة (يتكرر في كل صفحة مطبوعة)": "Page frame (every printed page)", "إظهار الإطار حول الصفحة": "Show page frame", "شكل الإطار:": "Frame style:", "مزدوج مزخرف (إطاران)": "Decorative double frame", "سماكة الإطار:": "Frame thickness:", "لون الإطار:": "Frame color:", "التحكم المستقل بسماكة أضلاع الإطار": "Individual frame thickness", "العلوي:": "Top:", "الأيمن:": "Right:", "السفلي:": "Bottom:", "الأيسر:": "Left:", "انحناء الزوايا:": "Corner radius:", "بعد الإطار عن حافة الورقة:": "Frame offset:", "الهامش الداخلي:": "Inner padding:", "تحديد الهوامش وبعد الإطار عن حواف الورقة": "Page margins and frame offsets", "تخصيص الخط والأحجام": "Fonts & sizes", "لون نص الامتحان:": "Exam text color:", "حجم خط الأسئلة:": "Question font size:", "حجم خط الترويسة:": "Header font size:", "حجم عناوين الأسئلة:": "Question title size:", "تباعد الأسطر:": "Line spacing:", "خط عريض لنص الفقرات (Bold)": "Bold item text", "المحاذاة وتنسيق عناوين الأسئلة": "Alignment & question titles", "محاذاة الترويسة:": "Header alignment:", "توسيط (Center)": "Center", "يمين (Right)": "Right", "يسار (Left)": "Left", "محاذاة نص الأسئلة:": "Question alignment:", "ضبط الحواف (Justify)": "Justify", "محاذاة خيارات متعدد:": "Choice alignment:", "تنسيق عنوان السؤال:": "Question title style:", "عادي (المدرسي)": "Standard", "خط سفلي": "Underline", "خلفية رمادية خفيفة": "Light gray background", "داخل إطار": "Boxed", "جدول خيارات الاختيار من متعدد": "Multiple-choice table", "توزيع الأعمدة:": "Column layout:", "ذكي تلقائي (4 أو 2×2)": "Automatic (4 or 2×2)", "4 أعمدة دائماً": "Always 4 columns", "عمودان (2×2)": "Two columns (2×2)", "عمود واحد": "One column", "حدود جدول الخيارات:": "Choice table borders:", "بدون حدود (افتراضي)": "No borders (default)", "حدود كاملة للجدول": "Full borders", "حدود أفقية خفيفة": "Light horizontal borders", "خلايا بإطار وخلفية خفيفة": "Boxed cells with light fill", "صيغة رموز الخيارات:": "Choice labels:", "كما في النص": "As entered", "سماكة حدود الجدول:": "Table border thickness:", "تباعد خلايا الجدول:": "Cell spacing:", "لون الحدود:": "Border color:", "إضافة جدول إجابات الطالب (1..N) لسؤال الاختيار من متعدد": "Add student answer table (1..N)", "موضع جدول الإجابات:": "Answer table position:", "أسفل السؤال": "Below question", "أعلى السؤال": "Above question", "أعمدة الصف الواحد:": "Columns per row:", "الفواصل والمسافات بين الأسئلة": "Question separators & spacing", "المسافة بين الأسئلة الرئيسية:": "Main question spacing:", "المسافة بين الفقرات الفرعية:": "Item spacing:", "فاصل بين الأسئلة الرئيسية:": "Main question separator:", "خط متصل": "Solid line", "خط متقطع": "Dashed line", "خط مزدوج": "Double line", "فاصل بين فقرات متعدد:": "Multiple-choice separator:", "خط متقطع خفيف": "Light dashed line", "خط متصل خفيف": "Light solid line", "سماكة فاصل الأسئلة:": "Question separator thickness:", "سماكة فاصل الفقرات:": "Item separator thickness:", "لون الفواصل:": "Separator color:", "مساحة الإجابة القصيرة:": "Short answer space:", "مساحة السؤال المقالي:": "Essay answer space:", "وضع الرصّ المضغوط": "Compact layout", "استعادة الافتراضي المدرسي": "Restore school defaults", "مدير الصور المرفقة (GeoGebra / كتاب)": "Image manager (GeoGebra / textbook)", "رفع صورة أو أكثر (PNG / JPG / WEBP / SVG)": "Upload images (PNG / JPG / WEBP / SVG)", "اسحب الصور وأفلتها هنا أو الصقها بـ Ctrl+V داخل محرر الأسئلة": "Drop images here or paste with Ctrl+V in the editor", "العرض الافتراضي:": "Default width:", "الموضع الافتراضي:": "Default position:", "في المنتصف تحت النص": "Centered below text", "بجانب النص على اليسار": "Left of text", "قوالب رسومات SVG جاهزة للإدراج الفوري": "Ready-to-insert SVG templates", "+ إدراج مثلث قائم الزاوية SVG": "+ Insert right triangle SVG", "+ إدراج مستوى إحداثي ومنحنى SVG": "+ Insert coordinate graph SVG", "+ إدراج قطاع دائري SVG": "+ Insert circular sector SVG", "حجم الصفحة": "Page size", "مخصص": "Custom", "العرض (سم)": "Width (cm)", "الارتفاع (سم)": "Height (cm)", "عدد الصفحات المطلوب": "Target page count", "تحرير المعاينة: متوقف": "Preview editing: Off", "تحرير المعاينة: مفعّل": "Preview editing: On", "تحرير النص": "Edit text", "إدراج معادلة": "Insert equation", "حفظ التعديل": "Save changes", "إلغاء": "Cancel", "إعدادات الطباعة وحفظ PDF": "Print & PDF settings", "عدم إظهار هذا التذكير مجدداً": "Do not show again", "طباعة / حفظ PDF الآن": "Print / Save PDF now", "مسح نص الأسئلة؟": "Clear question text?", "نعم، مسح النص": "Yes, clear text", "سيتم تفريغ مربع الأسئلة فقط مع الحفاظ على جميع إعدادات التصميم والشعار والصور المرفقة.": "Only question text will be cleared. Design settings, logo and images will be kept.", "إخفاء أو إظهار لوحة التخصيص": "Toggle settings panel", "تكبير أو تصغير معاينة ورقة A4": "Zoom A4 preview", "طي أو توسيع القسم": "Collapse or expand section", "السطر الأول (الوزارة):": "Header line 1:", "السطر الثاني (المديرية):": "Header line 2:", "السطر الثالث (المدرسة):": "Header line 3:", "السطر الرابع (عنوان الامتحان):": "Header line 4:", "السطر الخامس:": "Header line 5:", "السطر السادس:": "Header line 6:", "السطر السابع:": "Header line 7:", "السطر الثامن:": "Header line 8:", "الهامش العلوي (سم)": "Top margin (cm)", "الهامش الأيمن (سم)": "Right margin (cm)", "الهامش السفلي (سم)": "Bottom margin (cm)", "الهامش الأيسر (سم)": "Left margin (cm)", "10 فقرات لكل صف": "10 items per row", "12 فقرات لكل صف": "12 items per row", "15 فقرات لكل صف": "15 items per row", "فاتح": "Light", "داكن": "Dark"};const reverse=Object.fromEntries(Object.entries(dict).map(([a,b])=>[b,a]));const lang=document.getElementById('interface-language'),theme=document.getElementById('interface-theme');const get=(k,d)=>{try{return localStorage.getItem(k)||d}catch{return d}};const save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};lang.value=get('exam-ui-language','ar');theme.value=get('exam-ui-theme','light');function translate(){const en=lang.value==='en', map=en?dict:reverse;document.documentElement.lang=en?'en':'ar';document.documentElement.dir=en?'ltr':'rtl';for(const root of document.querySelectorAll('.app-header,.control-panel,.preview-page-tools,[role=dialog],.modal-card')){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement.closest('textarea,script,style,#exam-pages-container,#interface-language'))continue;const t=n.nodeValue.trim();if(map[t])n.nodeValue=n.nodeValue.replace(t,map[t]);}for(const el of root.querySelectorAll('[title],[aria-label]'))for(const a of ['title','aria-label']){const v=el.getAttribute(a);if(map[v])el.setAttribute(a,map[v]);}}if(map[document.title])document.title=map[document.title];}function apply(){document.documentElement.dataset.theme=theme.value;translate();save('exam-ui-language',lang.value);save('exam-ui-theme',theme.value)}lang.addEventListener('change',apply);theme.addEventListener('change',apply);apply();let queued=false;new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;translate()})}}).observe(document.body,{childList:true,characterData:true,subtree:true});})();</script></body>
+<script>(()=>{const panel=document.getElementById('control-panel'), heading=document.getElementById('workspace-heading');const names=['١. إعداد الأسئلة','٢. الترويسة والتذييل','٣. تنسيق الصفحة','٤. الاختيارات والفواصل'];document.querySelectorAll('.tab-btn').forEach((b,i)=>{b.addEventListener('click',()=>{heading.textContent=names[i];document.querySelector('.tabs-content').scrollTop=0;document.querySelectorAll('.tab-btn').forEach(x=>x.setAttribute('aria-selected',String(x===b)));});b.setAttribute('aria-selected',String(b.classList.contains('active')));});document.querySelectorAll('.tab-pane > .ui-section').forEach(section=>{const title=section.querySelector(':scope > .ui-section-title');if(!title)return;const b=document.createElement('button');b.type='button';b.className='ui-fold';b.textContent='−';b.setAttribute('aria-label','طي أو توسيع القسم');b.setAttribute('aria-expanded','true');b.addEventListener('click',()=>{const folded=section.classList.toggle('ui-folded');b.textContent=folded?'+':'−';b.setAttribute('aria-expanded',String(!folded));});title.append(b);});function openQuestions(){panel.classList.remove('collapsed');document.querySelector('[data-tab="tab-questions"]').click();}document.getElementById('ui-questions').onclick=()=>{openQuestions();document.getElementById('questions-input').focus();};document.getElementById('ui-solution').onclick=()=>{openQuestions();const section=document.getElementById('solution-sidebar-section');if(section.classList.contains('ui-folded'))section.querySelector('.ui-fold').click();section.scrollIntoView({block:'nearest'});};document.getElementById('ui-preview').onclick=()=>{panel.classList.add('collapsed');document.getElementById('zoom-fit-btn').click();};})();</script>
+<script>(()=>{const dict={"قوالب الترويسة":"Header templates","اختر قالب الترويسة:":"Choose header template:","قالب امتحان رئيسي":"Main exam template","قالب امتحان نصفي":"Midterm exam template","قالب امتحان شهري":"Monthly exam template","قالب امتحان قصير":"Quiz template","بدون ترويسة":"No header","تُحفظ تعديلات كل قالب تلقائياً. يمكنك تعديل النصوص والشعار والبيانات في أي وقت.":"Each template saves changes automatically. You can edit the text, logo and details at any time.","نسخ النص":"Copy text","لصق النص":"Paste text","الصق النص من الحافظة ثم اضغط إدراج النص.":"Paste from your clipboard, then choose Insert text.","إدراج النص":"Insert text","محوّل الامتحانات إلى PDF وفق النموذج المدرسي": "School Exam PDF Converter", "محوّل الامتحانات": "Exam Converter", "الأسئلة": "Questions", "مساحة الحل": "Answer space", "المعاينة": "Preview", "المعاينة:": "Preview:", "ملاءمة": "Fit", "طباعة / حفظ PDF": "Print / Save PDF", "الترويسة والتذييل": "Header & footer", "الإطار والخط": "Frame & font", "الاختيارات والفواصل": "Choices & separators", "الصور وSVG": "Images & SVG", "١. إعداد الأسئلة": "1. Question setup", "٢. الترويسة والتذييل": "2. Header & footer", "٣. تنسيق الصفحة": "3. Page formatting", "٤. الاختيارات والفواصل": "4. Choices & separators", "٥. الصور والرسومات": "5. Images & diagrams", "إعدادات طلب إنشاء الامتحان من الذكاء الاصطناعي": "AI exam generation settings", "تفاصيل نوع الأسئلة وعددها وتوزيع العلامات (اختياري):": "Question types, counts and marks (optional):", "تحميل مثال تجريبي شامل": "Load sample exam", "نسخ برومبت إنشاء الامتحان": "Copy exam prompt", "مسح النص": "Clear text", "٢. نص الامتحان": "2. Exam text", "مساحة الحل لكل فقرة": "Answer space per item", "حدد الفقرة المطلوب تعديل مساحة حلها:": "Select an item:", "لا توجد فقرات بعد": "No items yet", "المساحة (px):": "Space (px):", "قيمة دقيقة (px):": "Exact value (px):", "زيادة المساحة + 20": "Increase space + 20", "تقليل المساحة − 20": "Decrease space − 20", "اختر أي فرع من المعاينة مباشرة أو من القائمة لتعديل مساحة حله.": "Select an item in the preview or list to adjust its answer space.", "تراجع عن آخر تعديل": "Undo last change", "إعادة مساحة الفقرة إلى صفر": "Reset item space to zero", "إظهار مفتاح الإجابات النموذجي في صفحة مستقلة بالآخر": "Show answer key on a separate final page", "الترويسة والشعار": "Header & logo", "غير معروض (افتراضي)": "Hidden (default)", "لا يوجد": "None", "شعار": "Logo", "رفع شعار الوزارة": "Upload ministry logo", "حذف الشعار": "Remove logo", "الشعار الافتراضي": "Default logo", "إظهار الشعار في الترويسة": "Show header logo", "موقع الشعار:": "Logo position:", "يمين الترويسة": "Header right", "يسار الترويسة": "Header left", "وسط أعلى الترويسة": "Top center", "يمين ويسار الترويسة": "Both sides", "حجم الشعار:": "Logo size:", "نصوص الترويسة": "Header text", "حذف": "Remove", "إضافة سطر للترويسة": "Add header line", "حذف آخر سطر": "Remove last line", "استعادة الترويسة الافتراضية": "Restore default header", "ارتفاع أسطر الترويسة:": "Header line height:", "المسافة بين الشعار والنص:": "Logo spacing:", "جعل نص الترويسة عريضاً": "Bold header text", "بيانات الامتحان والطالب": "Exam & student details", "بيانات الامتحان": "Exam details", "إظهار السطر": "Show row", "المبحث:": "Subject:", "إظهار": "Show", "مدة الامتحان:": "Duration:", "الصف والشعبة:": "Grade & section:", "بيانات الطالب والتاريخ": "Student & date", "إظهار اسم الطالب": "Show student name", "اليوم (اتركه فارغاً للتعبئة):": "Day (leave blank to fill in):", "السنة / التاريخ:": "Year / date:", "إظهار خانتي اليوم والتاريخ": "Show day and date fields", "نمط خانات التعبئة:": "Blank field style:", "خط منقّط": "Dotted line", "فراغ بدون تسطير": "Blank without underline", "الخط الفاصل أسفل الترويسة": "Header separator", "نوع الخط:": "Font family:", "متصل (Solid)": "Solid", "مزدوج (Double)": "Double", "متقطع (Dashed)": "Dashed", "منقّط (Dotted)": "Dotted", "بدون خط فاصل": "No separator", "السماكة:": "Thickness:", "المسافة فوق الفاصل:": "Space above separator:", "المسافة أسفل الفاصل:": "Space below separator:", "اللون:": "Color:", "التذييل وبيانات المعلم": "Footer & teacher details", "إظهار التذييل": "Show footer", "خط علوي للتذييل": "Footer top line", "موضع التذييل:": "Footer position:", "بعد آخر سؤال مباشرة": "After last question", "مثبّت أسفل الصفحة": "Fixed at page bottom", "عبارة الختام:": "Closing phrase:", "عبارة تمنٍّ (اختياري):": "Good wishes (optional):", "تسمية المعلم:": "Teacher label:", "اسم المعلم:": "Teacher name:", "تخصيص إطار الصفحة (يتكرر في كل صفحة مطبوعة)": "Page frame (every printed page)", "إظهار الإطار حول الصفحة": "Show page frame", "شكل الإطار:": "Frame style:", "مزدوج مزخرف (إطاران)": "Decorative double frame", "سماكة الإطار:": "Frame thickness:", "لون الإطار:": "Frame color:", "التحكم المستقل بسماكة أضلاع الإطار": "Individual frame thickness", "العلوي:": "Top:", "الأيمن:": "Right:", "السفلي:": "Bottom:", "الأيسر:": "Left:", "انحناء الزوايا:": "Corner radius:", "بعد الإطار عن حافة الورقة:": "Frame offset:", "الهامش الداخلي:": "Inner padding:", "تحديد الهوامش وبعد الإطار عن حواف الورقة": "Page margins and frame offsets", "تخصيص الخط والأحجام": "Fonts & sizes", "لون نص الامتحان:": "Exam text color:", "حجم خط الأسئلة:": "Question font size:", "حجم خط الترويسة:": "Header font size:", "حجم عناوين الأسئلة:": "Question title size:", "تباعد الأسطر:": "Line spacing:", "خط عريض لنص الفقرات (Bold)": "Bold item text", "المحاذاة وتنسيق عناوين الأسئلة": "Alignment & question titles", "محاذاة الترويسة:": "Header alignment:", "توسيط (Center)": "Center", "يمين (Right)": "Right", "يسار (Left)": "Left", "محاذاة نص الأسئلة:": "Question alignment:", "ضبط الحواف (Justify)": "Justify", "محاذاة خيارات متعدد:": "Choice alignment:", "تنسيق عنوان السؤال:": "Question title style:", "عادي (المدرسي)": "Standard", "خط سفلي": "Underline", "خلفية رمادية خفيفة": "Light gray background", "داخل إطار": "Boxed", "جدول خيارات الاختيار من متعدد": "Multiple-choice table", "توزيع الأعمدة:": "Column layout:", "ذكي تلقائي (4 أو 2×2)": "Automatic (4 or 2×2)", "4 أعمدة دائماً": "Always 4 columns", "عمودان (2×2)": "Two columns (2×2)", "عمود واحد": "One column", "حدود جدول الخيارات:": "Choice table borders:", "بدون حدود (افتراضي)": "No borders (default)", "حدود كاملة للجدول": "Full borders", "حدود أفقية خفيفة": "Light horizontal borders", "خلايا بإطار وخلفية خفيفة": "Boxed cells with light fill", "صيغة رموز الخيارات:": "Choice labels:", "كما في النص": "As entered", "سماكة حدود الجدول:": "Table border thickness:", "تباعد خلايا الجدول:": "Cell spacing:", "لون الحدود:": "Border color:", "إضافة جدول إجابات الطالب (1..N) لسؤال الاختيار من متعدد": "Add student answer table (1..N)", "موضع جدول الإجابات:": "Answer table position:", "أسفل السؤال": "Below question", "أعلى السؤال": "Above question", "أعمدة الصف الواحد:": "Columns per row:", "الفواصل والمسافات بين الأسئلة": "Question separators & spacing", "المسافة بين الأسئلة الرئيسية:": "Main question spacing:", "المسافة بين الفقرات الفرعية:": "Item spacing:", "فاصل بين الأسئلة الرئيسية:": "Main question separator:", "خط متصل": "Solid line", "خط متقطع": "Dashed line", "خط مزدوج": "Double line", "فاصل بين فقرات متعدد:": "Multiple-choice separator:", "خط متقطع خفيف": "Light dashed line", "خط متصل خفيف": "Light solid line", "سماكة فاصل الأسئلة:": "Question separator thickness:", "سماكة فاصل الفقرات:": "Item separator thickness:", "لون الفواصل:": "Separator color:", "مساحة الإجابة القصيرة:": "Short answer space:", "مساحة السؤال المقالي:": "Essay answer space:", "وضع الرصّ المضغوط": "Compact layout", "استعادة الافتراضي المدرسي": "Restore school defaults", "مدير الصور المرفقة (GeoGebra / كتاب)": "Image manager (GeoGebra / textbook)", "رفع صورة أو أكثر (PNG / JPG / WEBP / SVG)": "Upload images (PNG / JPG / WEBP / SVG)", "اسحب الصور وأفلتها هنا أو الصقها بـ Ctrl+V داخل محرر الأسئلة": "Drop images here or paste with Ctrl+V in the editor", "العرض الافتراضي:": "Default width:", "الموضع الافتراضي:": "Default position:", "في المنتصف تحت النص": "Centered below text", "بجانب النص على اليسار": "Left of text", "قوالب رسومات SVG جاهزة للإدراج الفوري": "Ready-to-insert SVG templates", "+ إدراج مثلث قائم الزاوية SVG": "+ Insert right triangle SVG", "+ إدراج مستوى إحداثي ومنحنى SVG": "+ Insert coordinate graph SVG", "+ إدراج قطاع دائري SVG": "+ Insert circular sector SVG", "حجم الصفحة": "Page size", "مخصص": "Custom", "العرض (سم)": "Width (cm)", "الارتفاع (سم)": "Height (cm)", "عدد الصفحات المطلوب": "Target page count", "تحرير المعاينة: متوقف": "Preview editing: Off", "تحرير المعاينة: مفعّل": "Preview editing: On", "تحرير النص": "Edit text", "إدراج معادلة": "Insert equation", "حفظ التعديل": "Save changes", "إلغاء": "Cancel", "إعدادات الطباعة وحفظ PDF": "Print & PDF settings", "عدم إظهار هذا التذكير مجدداً": "Do not show again", "طباعة / حفظ PDF الآن": "Print / Save PDF now", "مسح نص الأسئلة؟": "Clear question text?", "نعم، مسح النص": "Yes, clear text", "سيتم تفريغ مربع الأسئلة فقط مع الحفاظ على جميع إعدادات التصميم والشعار والصور المرفقة.": "Only question text will be cleared. Design settings, logo and images will be kept.", "إخفاء أو إظهار لوحة التخصيص": "Toggle settings panel", "تكبير أو تصغير معاينة ورقة A4": "Zoom A4 preview", "طي أو توسيع القسم": "Collapse or expand section", "السطر الأول (الوزارة):": "Header line 1:", "السطر الثاني (المديرية):": "Header line 2:", "السطر الثالث (المدرسة):": "Header line 3:", "السطر الرابع (عنوان الامتحان):": "Header line 4:", "السطر الخامس:": "Header line 5:", "السطر السادس:": "Header line 6:", "السطر السابع:": "Header line 7:", "السطر الثامن:": "Header line 8:", "الهامش العلوي (سم)": "Top margin (cm)", "الهامش الأيمن (سم)": "Right margin (cm)", "الهامش السفلي (سم)": "Bottom margin (cm)", "الهامش الأيسر (سم)": "Left margin (cm)", "10 فقرات لكل صف": "10 items per row", "12 فقرات لكل صف": "12 items per row", "15 فقرات لكل صف": "15 items per row", "فاتح": "Light", "داكن": "Dark"};const reverse=Object.fromEntries(Object.entries(dict).map(([a,b])=>[b,a]));const lang=document.getElementById('interface-language'),theme=document.getElementById('interface-theme');const get=(k,d)=>{try{return localStorage.getItem(k)||d}catch{return d}};const save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};lang.value=get('exam-ui-language','ar');theme.value=get('exam-ui-theme','light');function translate(){const en=lang.value==='en', map=en?dict:reverse;document.documentElement.lang=en?'en':'ar';document.documentElement.dir=en?'ltr':'rtl';for(const root of document.querySelectorAll('.app-header,.control-panel,.preview-page-tools,[role=dialog],.modal-card')){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement.closest('textarea,script,style,#exam-pages-container,#interface-language'))continue;const t=n.nodeValue.trim();if(map[t])n.nodeValue=n.nodeValue.replace(t,map[t]);}for(const el of root.querySelectorAll('[title],[aria-label]'))for(const a of ['title','aria-label']){const v=el.getAttribute(a);if(map[v])el.setAttribute(a,map[v]);}}if(map[document.title])document.title=map[document.title];}function apply(){document.documentElement.dataset.theme=theme.value;translate();save('exam-ui-language',lang.value);save('exam-ui-theme',theme.value)}lang.addEventListener('change',apply);theme.addEventListener('change',apply);apply();let queued=false;new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;translate()})}}).observe(document.body,{childList:true,characterData:true,subtree:true});})();</script></body>
 </html>
