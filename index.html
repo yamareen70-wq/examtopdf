@@ -1710,6 +1710,49 @@ html[data-theme=light]{color-scheme:light}
 #preview-edit-dialog button{background:var(--ui-soft);border:1px solid var(--ui-border);color:var(--ui-text);padding:8px;border-radius:6px}
 #preview-edit-text{min-height:140px!important;max-height:42dvh}}
 </style>
+<style id="preview-responsive">
+.exam-page-footer{display:flow-root}
+.exam-page .answer-key-page{break-before:auto;page-break-before:auto;margin-top:0;padding-top:0;border-top:0}
+@media screen{
+.preview-zoom-wrapper{flex:none;transition:none}
+#preview-pane{min-width:0;min-height:0;overflow:auto;align-items:safe center}
+}
+@media screen and (max-width:1100px){
+.app-shell{flex-direction:column}
+.control-panel{width:100%;height:44dvh;max-height:44dvh;min-height:0;border-left:0}
+.tabs-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+.preview-pane{flex:1 1 auto;padding:8px 6px 20px}
+}
+@media screen and (max-width:640px){
+html,body{height:auto;min-height:100dvh}
+body{overflow:auto;min-width:0}
+.app-header{padding:8px;gap:6px}
+.header-brand{width:100%;min-width:0}
+.brand-title{font-size:15px}
+.stats-bar{flex-wrap:wrap;gap:4px}
+.header-controls{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.header-controls>*{min-width:0;max-width:100%}
+.header-controls .btn,.header-controls select{min-height:40px;white-space:normal;font-size:12px}
+.header-controls .zoom-control-pill{grid-column:1/-1;width:100%;display:flex;gap:6px}
+.zoom-control-pill input[type=range]{flex:1;min-width:50px;width:auto}
+#print-pdf-btn{grid-column:1/-1;justify-content:center}
+.app-shell{overflow:visible;min-height:0}
+.control-panel{height:49dvh;max-height:49dvh;min-height:220px}
+.tabs-content{padding:8px}
+.tab-btn{min-height:48px;font-size:11px;overflow-wrap:anywhere}
+.ui-section{padding:10px}
+.form-grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.control-panel input:not([type=range]):not([type=checkbox]):not([type=color]),.control-panel select,.control-panel textarea{min-width:0;font-size:16px}
+.questions-textarea{min-height:180px}
+.preview-pane{height:65dvh;min-height:280px;flex:none;width:100%}
+.control-panel.collapsed + .preview-pane{height:75dvh}
+.preview-page-tools{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:center;padding:6px}
+.preview-page-tools label{display:flex;flex-wrap:wrap;gap:3px;min-width:0}
+.preview-page-tools select,.preview-page-tools input{max-width:100%;min-width:0;font-size:16px}
+.preview-page-tools button{white-space:normal;min-height:38px}
+}
+@media print{#preview-zoom-wrapper{zoom:1!important;transform:none!important}.exam-page .answer-key-page{break-before:auto!important;page-break-before:auto!important}}
+</style>
 </head>
 <body>
 
@@ -1752,7 +1795,7 @@ html[data-theme=light]{color-scheme:light}
         <div class="header-controls"><select id="interface-language" aria-label="Language"><option value="ar">العربية</option><option value="en">English</option></select><select id="interface-theme" aria-label="Theme"><option value="light">فاتح</option><option value="dark">داكن</option></select><button type="button" id="ui-questions" class="btn btn-outline" style="color:white">الأسئلة</button><button type="button" id="ui-solution" class="btn btn-outline" style="color:white">مساحة الحل</button><button type="button" id="ui-preview" class="btn btn-outline" style="color:white">المعاينة</button>
             <div class="zoom-control-pill" title="تكبير أو تصغير معاينة ورقة A4">
                 <span>المعاينة:</span>
-                <input type="range" id="zoom-slider" min="60" max="120" step="5" value="100">
+                <input type="range" id="zoom-slider" min="5" max="200" step="1" value="100">
                 <span id="zoom-val" class="zoom-val-badge">100%</span>
                 <button type="button" id="zoom-fit-btn" class="zoom-fit-mini">ملاءمة</button>
             </div>
@@ -3456,6 +3499,7 @@ ${SVG_PRESETS.triangle}
             questionsText: '',
             images: [],
             zoomPercent: 100,
+            zoomFit: window.matchMedia('(max-width:1100px)').matches,
             solutionSpaces: []
         };
 
@@ -4526,8 +4570,8 @@ ${SVG_PRESETS.triangle}
             const frame = document.createElement('div'); frame.className = 'exam-page-frame';
             const inner = document.createElement('div'); inner.className = 'exam-page-frame-inner';
             const body = document.createElement('div'); body.className = 'exam-page-body';
-            body.style.maxHeight = state.cfg.showFooter ? 'calc(100% - 58px)' : '100%';
-            body.style.flex = state.cfg.footerPosition === 'page-bottom' ? '1 1 auto' : '0 1 auto';
+            body.style.maxHeight = '100%';
+            body.style.flex = '1 1 0';
             const footer = document.createElement('div'); footer.className = 'exam-page-footer';
             inner.append(body, footer); frame.append(inner); page.append(frame);
             return { page, body, footer };
@@ -4571,8 +4615,15 @@ ${SVG_PRESETS.triangle}
             const sections = [...questions.querySelectorAll(':scope > .question-section')];
             prepareQuestionSpaceNodes(questions);
             if (typeof window.syncSolutionParagraphOptions === 'function') window.syncSolutionParagraphOptions();
-            let pageIndex = 0, current = createPreviewPage(dim, pageIndex++);
-            target.appendChild(current.page);
+            const footerHtml=buildFooterHtml();
+            const examPages=[];
+            let pageIndex=0;
+            const newExamPage=()=>{
+                const p=createPreviewPage(dim,pageIndex++);
+                if(footerHtml){p.footer.innerHTML=footerHtml;p.footer.style.visibility='hidden';}
+                target.appendChild(p.page);examPages.push(p);return p;
+            };
+            let current=newExamPage();
             current.body.append(header.cloneNode(true), info.cloneNode(true), separator.cloneNode(true));
             const targetCount = Math.max(0, Number(c.pageCount)||0);
             const allItems = sections.flatMap(sec => [...sec.children].filter(el => el.matches('.mcq-item,.tf-row,.fill-row,.short-item,.essay-item')));
@@ -4597,7 +4648,7 @@ ${SVG_PRESETS.triangle}
                     const forced = isItem && forcedChunk && itemCounter > 0 && itemCounter % forcedChunk === 0 && pageIndex < targetCount;
                     if (forced) {
                         if (!placedChildren) currentSection.remove();
-                        current = createPreviewPage(dim, pageIndex++); target.appendChild(current.page);
+                        current = newExamPage();
                         currentSection = makeSection(originalSection, placedChildren === 0);
                         current.body.appendChild(currentSection);
                     }
@@ -4607,7 +4658,7 @@ ${SVG_PRESETS.triangle}
                         (currentSection.children.length > 1 || current.body.children.length > 1)) {
                         moved.remove();
                         if (!placedChildren || !currentSection.children.length) currentSection.remove();
-                        current = createPreviewPage(dim, pageIndex++); target.appendChild(current.page);
+                        current = newExamPage();
                         currentSection = makeSection(originalSection, placedChildren === 0);
                         current.body.appendChild(currentSection);
                         currentSection.appendChild(moved);
@@ -4620,21 +4671,41 @@ ${SVG_PRESETS.triangle}
                 const empty = questions.querySelector('.empty-placeholder');
                 if (empty) current.body.appendChild(empty.cloneNode(true));
             }
-            // مفتاح الإجابات يبقى في آخر صفحة، ويفتح صفحة جديدة إذا لم تتسع له المساحة.
-            if (answerKey.style.display !== 'none' && answerKey.innerHTML.trim()) {
-                const keyClone = answerKey.cloneNode(true); keyClone.style.display = 'block';
-                current.body.appendChild(keyClone);
-                if (current.body.scrollHeight > current.body.clientHeight + 2 && current.body.children.length > 1) {
-                    current.body.removeChild(keyClone);
-                    current = createPreviewPage(dim, pageIndex++); target.appendChild(current.page);
-                    current.body.appendChild(keyClone);
-                }
+            // The footer belongs to the exam, never to the teacher's answer key.
+            for(const p of examPages){
+                if(p!==current)p.footer.replaceChildren();
+                p.footer.style.visibility='';
             }
-            const footerHtml = buildFooterHtml();
-            if (footerHtml) {
-                current.footer.innerHTML = footerHtml;
-                if (c.footerPosition === 'page-bottom') current.footer.classList.add('at-bottom');
-                else current.footer.classList.remove('at-bottom');
+            if(footerHtml){
+                if(c.footerPosition==='page-bottom')current.footer.classList.add('at-bottom');
+                else current.body.style.flex='0 0 auto';
+            }
+            if(answerKey.style.display!=='none'&&answerKey.innerHTML.trim()){
+                const sourceKey=answerKey.querySelector('.answer-key-page');
+                if(sourceKey){
+                    const sourceTitle=sourceKey.querySelector('.answer-key-title');
+                    const newKeyPage=()=>{
+                        const p=createPreviewPage(dim,pageIndex++);p.page.classList.add('answer-key-sheet');target.appendChild(p.page);
+                        const key=document.createElement('div');key.className='answer-key-page';p.body.append(key);
+                        if(sourceTitle)key.append(sourceTitle.cloneNode(true));return {p,key};
+                    };
+                    let k=newKeyPage();
+                    const sourceTable=sourceKey.querySelector('.answer-key-table');
+                    const overflow=()=>k.p.body.scrollHeight>k.p.body.clientHeight+2;
+                    if(sourceTable){
+                        const newTable=()=>{const t=sourceTable.cloneNode(false);if(sourceTable.tHead)t.append(sourceTable.tHead.cloneNode(true));const b=t.createTBody();k.key.append(t);return b;};
+                        let body=newTable();
+                        for(const row of sourceTable.tBodies[0]?.rows||[]){
+                            const clone=row.cloneNode(true);body.append(clone);
+                            if(overflow()&&body.rows.length>1){clone.remove();k=newKeyPage();body=newTable();body.append(clone);}
+                        }
+                    }else{
+                        let placed=0;
+                        for(const child of sourceKey.children){if(child===sourceTitle)continue;const clone=child.cloneNode(true);k.key.append(clone);
+                            if(overflow()&&placed>0){clone.remove();k=newKeyPage();placed=0;k.key.append(clone);}placed++;
+                        }
+                    }
+                }
             }
             const count = target.querySelectorAll('.exam-page').length;
             const countEl = document.getElementById('preview-page-count');
@@ -4697,8 +4768,13 @@ ${SVG_PRESETS.triangle}
         function applyZoom() {
             const wrapper = document.getElementById('preview-zoom-wrapper');
             const label = document.getElementById('zoom-val');
-            if (wrapper) wrapper.style.transform = `scale(${state.zoomPercent / 100})`;
-            if (wrapper) wrapper.style.transformOrigin = 'top center';
+            if(state.zoomFit){
+                const pane=document.getElementById('preview-pane'),dim=getPageDimensions();
+                const padding=parseFloat(getComputedStyle(pane).paddingLeft)+parseFloat(getComputedStyle(pane).paddingRight);
+                state.zoomPercent=Math.max(5,Math.min(100,Math.floor((pane.clientWidth-padding-12)/(dim.width*96/2.54)*100)));
+            }
+            if(wrapper){wrapper.style.transform='none';wrapper.style.zoom=String(state.zoomPercent/100);}
+            const slider=document.getElementById('zoom-slider');if(slider)slider.value=state.zoomPercent;
             if (label) label.textContent = state.zoomPercent + '%';
         }
 
@@ -4895,13 +4971,10 @@ ${SVG_PRESETS.triangle}
                 if (target) { target.value = btn.dataset.color; target.dispatchEvent(new Event('input', { bubbles: true })); }
             }));
 
-            document.getElementById('zoom-slider').addEventListener('input', e => { state.zoomPercent = Number(e.target.value); applyZoom(); });
-            document.getElementById('zoom-fit-btn').addEventListener('click', () => {
-                const pane = document.getElementById('preview-pane');
-                state.zoomPercent = Math.max(60, Math.min(100, Math.floor((pane.clientWidth - 50) / 794 * 100 / 5) * 5));
-                document.getElementById('zoom-slider').value = state.zoomPercent; applyZoom();
-            });
-            document.getElementById('toggle-sidebar-btn').addEventListener('click', () => document.getElementById('control-panel').classList.toggle('collapsed'));
+            document.getElementById('zoom-slider').addEventListener('input', e => { state.zoomFit=false;state.zoomPercent = Number(e.target.value); applyZoom(); });
+            document.getElementById('zoom-fit-btn').addEventListener('click', () => {state.zoomFit=true;applyZoom();});
+            window.addEventListener('resize',()=>{if(state.zoomFit)applyZoom();});
+            document.getElementById('toggle-sidebar-btn').addEventListener('click', () => {document.getElementById('control-panel').classList.toggle('collapsed');if(state.zoomFit)requestAnimationFrame(applyZoom);});
 
             const openPrint = () => document.getElementById('print-modal').classList.remove('hidden');
             document.getElementById('print-pdf-btn').addEventListener('click', openPrint);
