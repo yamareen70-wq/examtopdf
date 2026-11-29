@@ -1717,7 +1717,49 @@ html[data-theme=light]{color-scheme:light}
 #exam-pages-container.ve-placing .exam-page,#exam-pages-container.ve-placing .exam-page *{cursor:crosshair!important}
 .ve-toolbar button[aria-pressed=true]{background:var(--ui-emerald-soft,#dbeafe);outline:2px solid #2563eb}
 @media print{.ve-free-controls{display:none!important}.ve-free-box,.ve-free-content{outline:none!important}}
+ 
+#word-document[hidden],#word-toolbar[hidden]{display:none!important}
+#word-toolbar{position:sticky;top:0;z-index:16;margin:0 auto 12px;max-width:100%;padding:8px;display:flex;flex-wrap:wrap;align-items:center;gap:5px;background:var(--ui-panel,#fff);color:var(--ui-text,#111);border:1px solid var(--ui-border,#cbd5e1);border-radius:10px}
+#word-toolbar button,#word-toolbar select,#word-toolbar input{min-height:30px;border:1px solid var(--ui-border,#cbd5e1);border-radius:5px;background:var(--ui-soft,#fff);color:inherit;padding:4px 6px;font:inherit}
+#word-toolbar button:hover{outline:1px solid #2563eb}#word-toolbar input[type=color]{width:34px;padding:2px}
+#word-toolbar input[type=number]{width:65px}
+#word-toolbar .we-group{display:flex;gap:4px;align-items:center;flex-wrap:wrap;border-inline-end:1px solid var(--ui-border,#cbd5e1);padding-inline-end:6px}
+#word-toolbar #word-image-tools{flex-basis:100%}#word-status{font-size:12px;flex-basis:100%;color:var(--ui-text-muted,#64748b)}
+#word-document{background:#fff;color:var(--exam-text-color,#000);width:var(--word-width,21cm);min-height:var(--word-height,29.7cm);padding:var(--page-margin);margin:8px auto 28px;box-shadow:0 8px 24px #0005;position:relative;box-sizing:border-box;color-scheme:light}
+#word-edit{box-sizing:border-box;min-height:var(--word-inner-height,26cm);padding:var(--frame-padding);border:var(--frame-border);border-width:var(--frame-border-widths);border-radius:var(--frame-radius);font-family:var(--exam-font);font-size:var(--base-size);line-height:var(--line-h);outline:none;overflow-wrap:anywhere;position:relative;isolation:isolate;display:flow-root;cursor:text;white-space:normal}
+.frame-hidden #word-edit{border-color:transparent}
+#word-edit p{min-height:1em;margin:0 0 .35em}
+#word-edit img{max-width:100%;height:auto;cursor:pointer}
+#word-edit svg,#word-edit table{max-width:100%}
+#word-edit .we-selected{outline:2px solid #2563eb;outline-offset:2px}
+#word-edit .we-anchor{display:inline-block;position:relative;width:0;height:0;vertical-align:baseline;overflow:visible}
+#word-edit .we-anchor img{position:absolute;max-width:none;cursor:move}
+#word-edit .we-anchor[data-wrap=behind]{z-index:-1}
+#word-edit .we-anchor[data-wrap=front]{z-index:3}
+#word-edit .we-new-table{border-collapse:collapse;margin:6px 0;width:auto}
+#word-edit .we-new-table td,#word-edit .we-new-table th{border:1px solid currentColor;min-width:40px;padding:5px}
+#word-edit .we-break{height:0;border-top:1px dashed #94a3b8;margin:18px 0;break-after:page;page-break-after:always}
+#word-edit .we-break::after{content:'Page break';font:10px sans-serif;color:#64748b}
+#word-edit .we-math{display:inline-block;vertical-align:middle;cursor:pointer}
+#word-edit .solution-space-adjustable{min-height:0}
+#word-document .word-print-frame{display:none}
+@media screen{#exam-sheet-root.word-mode #exam-pages-container{display:none}}
+@media print{
+#exam-sheet-root.word-mode #exam-pages-container{display:none!important}
+#word-document{width:100%!important;min-height:0!important;padding:0!important;margin:0!important;box-shadow:none!important}
+#word-edit{min-height:0!important;border:0!important;padding:0!important;display:block!important;outline:none!important}
+#word-edit .we-selected{outline:none!important}
+#word-edit .we-break{border:0!important;margin:0!important}
+#word-edit .we-break::after{display:none}
+#word-edit .question-section{break-inside:auto!important}
+#word-edit .mcq-item,#word-edit .tf-row,#word-edit .fill-row,#word-edit .short-item,#word-edit .essay-item{break-inside:auto!important}
+#word-edit .question-title{break-after:avoid}
+#word-edit img,#word-edit svg,#word-edit tr{break-inside:avoid}
+#word-document .word-print-frame{display:block;position:fixed;inset:0;pointer-events:none;border:var(--frame-border);border-width:var(--frame-border-widths);border-radius:var(--frame-radius);z-index:6}
+.frame-hidden #word-document .word-print-frame{display:none}
+}
 </style>
+<style id="word-print-style"></style>
 </head>
 <body>
 
@@ -2467,8 +2509,8 @@ html[data-theme=light]{color-scheme:light}
                 <label>العرض (سم) <input id="cfg-page-width" class="ui-input" type="number" min="10" max="60" step="0.1" value="21"></label>
                 <label>الارتفاع (سم) <input id="cfg-page-height" class="ui-input" type="number" min="10" max="80" step="0.1" value="29.7"></label>
                 <label>عدد الصفحات المطلوب <input id="cfg-page-count" class="ui-input" type="number" min="0" max="30" step="1" value="0" title="0 = تقسيم تلقائي حسب المساحة"></label>
-                <button type="button" id="preview-edit-toggle" aria-pressed="false" class="ui-select">تحرير بصري / Visual editor</button>
-                <button type="button" id="ve-legacy-toggle" aria-pressed="false" class="ui-select">تحرير المعاينة: متوقف</button>
+                <button type="button" id="word-toggle" aria-pressed="false" class="ui-select">محرر المستند / Document editor</button><button type="button" id="preview-edit-toggle" aria-pressed="false" class="ui-select" hidden style="display:none">تحرير بصري / Visual editor</button>
+                <button type="button" id="ve-legacy-toggle" aria-pressed="false" class="ui-select" hidden style="display:none">تحرير المعاينة: متوقف</button>
                 <span id="preview-page-count" class="page-count-badge">0 صفحات</span>
             </div>
 <div id="ve-toolbar" class="ve-toolbar no-print" hidden role="toolbar" aria-label="Visual exam editor">
@@ -2484,6 +2526,13 @@ html[data-theme=light]{color-scheme:light}
 <button type="button" data-ve-cmd="moveUp" title="نقل لأعلى / Move up">↑</button><button type="button" data-ve-cmd="moveDown" title="نقل لأسفل / Move down">↓</button>
 <button type="button" data-ve-cmd="reflow">إعادة توزيع / Reflow</button><button type="button" data-ve-cmd="reset" title="Reset visual formatting">مسح التنسيق / Reset</button>
 <span id="ve-status" role="status"></span></div>
+<div id="word-toolbar" class="no-print" hidden role="toolbar" aria-label="Document editor">
+<div class="we-group"><button type="button" data-we="undo" title="تراجع / Undo">↶</button><button type="button" data-we="redo" title="إعادة / Redo">↷</button><button type="button" data-we="import">استيراد الامتحان / Import</button><button type="button" data-we="blank">مستند فارغ / Blank</button></div>
+<div class="we-group"><select data-we="fontName" aria-label="Font"><option value="">الخط / Font</option><option>Arial</option><option>Tahoma</option><option>Times New Roman</option><option>Amiri</option><option>Traditional Arabic</option><option>Calibri</option></select><input data-we="fontSize" type="number" min="6" max="96" value="12" title="حجم الخط / Font size"><button type="button" data-we="bold"><b>B</b></button><button type="button" data-we="italic"><i>I</i></button><button type="button" data-we="underline"><u>U</u></button><button type="button" data-we="strikeThrough"><s>S</s></button><button type="button" data-we="subscript">X₂</button><button type="button" data-we="superscript">X²</button><input type="color" data-we="foreColor" value="#000000" title="لون النص / Text color"><input type="color" data-we="hiliteColor" value="#ffff00" title="تمييز / Highlight"><button type="button" data-we="removeFormat">مسح التنسيق / Clear</button></div>
+<div class="we-group"><button type="button" data-we="justifyRight" title="Right">⇥</button><button type="button" data-we="justifyCenter" title="Center">≡</button><button type="button" data-we="justifyLeft" title="Left">⇤</button><button type="button" data-we="justifyFull" title="Justify">☰</button><button type="button" data-we="rtl">RTL</button><button type="button" data-we="ltr">LTR</button><select data-we="lineHeight" aria-label="Line spacing"><option value="">تباعد / Spacing</option><option>1</option><option>1.15</option><option>1.5</option><option>2</option><option>2.5</option></select><button type="button" data-we="insertUnorderedList">• List</button><button type="button" data-we="insertOrderedList">1. List</button><button type="button" data-we="indent">→</button><button type="button" data-we="outdent">←</button></div>
+<div class="we-group"><select data-we="formatBlock" aria-label="Paragraph style"><option value="">فقرة / Paragraph</option><option value="p">Normal</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option></select><button type="button" data-we="math">∑ معادلة / Equation</button><button type="button" data-we="image">صورة / Image</button><button type="button" data-we="table">جدول / Table</button><button type="button" data-we="addRow">+ صف / Row</button><button type="button" data-we="addCol">+ عمود / Col</button><button type="button" data-we="break">فاصل صفحة / Page break</button></div>
+<div id="word-image-tools" class="we-group"><select id="word-image-select" aria-label="Select image"><option value="">الصور / Images</option></select><select id="word-wrap" aria-label="Image wrapping"><option value="inline">ضمن السطر / Inline</option><option value="left">التفاف يسار / Left</option><option value="right">التفاف يمين / Right</option><option value="block">أعلى وأسفل / Top &amp; bottom</option><option value="front">أمام النص / Front</option><option value="behind">خلف النص / Behind</option></select><label>العرض px <input id="word-img-width" type="number" min="10" max="1500" value="180"></label><label>X <input id="word-img-x" type="number" min="-1500" max="1500" value="0"></label><label>Y <input id="word-img-y" type="number" min="-2000" max="2000" value="0"></label><button type="button" data-we="moveImage">نقل إلى المؤشر / Move to caret</button><button type="button" data-we="deleteImage">حذف الصورة / Delete</button></div>
+<span id="word-status" role="status"></span></div>
             <div id="preview-zoom-wrapper" class="preview-zoom-wrapper">
                 <div class="exam-sheet-root" id="exam-sheet-root">
                     <div class="exam-template-source" id="exam-template-source" aria-hidden="true">
@@ -2497,7 +2546,7 @@ html[data-theme=light]{color-scheme:light}
                             <div id="exam-answer-key-container" style="display:none;"></div>
                         </div></div>
                     </div>
-                    <div id="exam-pages-container"></div>
+                    <div id="exam-pages-container"></div><div id="word-document" hidden><div class="word-print-frame" aria-hidden="true"></div><div id="word-edit" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Exam document" spellcheck="false"></div></div>
                 </div>
             </div>
         <dialog id="preview-edit-dialog" dir="rtl" class="no-print" style="width:min(680px,92vw);border:1px solid #94a3b8;border-radius:12px;padding:18px;color:inherit;background:var(--panel-bg,#fff)">
@@ -4562,6 +4611,7 @@ ${SVG_PRESETS.triangle}
         }
 
         function paginatePreviewPages() {
+            if(DocumentEditor.isActive()){DocumentEditor.layout();return;}
             const root = document.getElementById('exam-sheet-root');
             const target = document.getElementById('exam-pages-container');
             const source = document.getElementById('exam-template-source');
@@ -5627,14 +5677,239 @@ ${requirements || 'إذا لم يحدد المعلم نوع الأسئلة أو 
             };
         }
 
+
+        // The editable document is a single text flow, not individual editable fields.
+        const DocumentEditor=(()=>{
+            const KEY='exam_document_editor_v1',MODE='exam_document_mode_v1';
+            let on=false,loaded=false,editor,paper,bar,toggle,selection=null,image=null,history=[],future=[],lastTyping=0,drag=null,saveTimer=0;
+            let documentSource=null;
+            const tr=(a,b)=>document.documentElement.lang==='en'?b:a;
+            const $=id=>document.getElementById(id);
+            const status=t=>{$('word-status').textContent=t;};
+            const inside=n=>n&&editor.contains(n.nodeType===1?n:n.parentElement);
+            const nodeOf=n=>n?.nodeType===1?n:n?.parentElement;
+            const allowed=new Set('DIV P SPAN B STRONG I EM U S STRIKE FONT BR HR H1 H2 H3 H4 H5 H6 UL OL LI BLOCKQUOTE PRE CODE TABLE THEAD TBODY TFOOT TR TD TH COLGROUP COL IMG SUB SUP FIGURE FIGCAPTION'.split(' '));
+            function clean(html){
+                const tpl=document.createElement('template');tpl.innerHTML=html;const result=document.createElement('div');
+                let graphicIndex=0;
+                function visit(n,parent){
+                    if(n.nodeType===3){parent.append(document.createTextNode(n.data));return;}
+                    if(n.nodeType!==1)return;
+                    if(n.localName==='svg'){
+                        const safe=SvgSanitizer.sanitize(n.outerHTML,'word_'+(++graphicIndex)+'_');
+                        if(safe){const t=document.createElement('template');t.innerHTML=safe;parent.append(t.content);}
+                        return;
+                    }
+                    const latex=n.getAttribute('data-ve-latex');
+                    if(latex!==null&&latex.length<=12000){
+                        try{const raw=decodeURIComponent(latex),a=document.createElement('span');a.className='we-math';a.dataset.veLatex=latex;a.dataset.veDisplay=n.dataset.veDisplay==='1'?'1':'0';a.contentEditable='false';a.innerHTML=MathEngine.renderLatex(raw,a.dataset.veDisplay==='1');parent.append(a);}catch(_){parent.append(document.createTextNode(n.textContent));}return;
+                    }
+                    if(/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|LINK|META|FORM|BUTTON|INPUT|TEXTAREA|SELECT|VIDEO|AUDIO)$/.test(n.tagName)||n.classList.contains('ve-handles')||n.classList.contains('ve-free-controls'))return;
+                    if(!allowed.has(n.tagName)){for(const child of n.childNodes)visit(child,parent);return;}
+                    const a=document.createElement(n.tagName.toLowerCase());
+                    if(n.tagName==='IMG'){
+                        const src=n.getAttribute('src')||'';
+                        if(!/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(src))return;
+                        a.src=src;a.alt=n.alt||'';a.draggable=false;
+                    }
+                    for(const k of ['class','dir','align','width','height','colspan','rowspan','size','face','color','start','data-wrap','data-default-height']){
+                        const v=n.getAttribute(k);if(v!==null&&v.length<500)a.setAttribute(k,v);
+                    }
+                    a.classList.remove('we-selected','solution-selected');
+                    for(const k of n.style){
+                        const v=n.style.getPropertyValue(k);
+                        if(v.length<=300&&!/url\s*\(|expression\s*\(|javascript:|@import/i.test(v)&&!(k==='position'&&['fixed','sticky'].includes(v)))a.style.setProperty(k,v);
+                    }
+                    if(n.classList.contains('we-break'))a.contentEditable='false';
+                    for(const child of n.childNodes)visit(child,a);parent.append(a);
+                }
+                for(const n of tpl.content.childNodes)visit(n,result);
+                return result.innerHTML;
+            }
+            function snapshot(){return {html:editor.innerHTML,source:documentSource};}
+            function checkpoint(before){history.push(before||snapshot());if(history.length>40)history.shift();future=[];}
+            function save(){
+                clearTimeout(saveTimer);if(!loaded)return;
+                const data={html:clean(editor.innerHTML),source:documentSource};
+                if(!safeSet(KEY,JSON.stringify(data)))status(tr('تعذر الحفظ المحلي؛ قد تكون الصور كبيرة جدًا','Local save failed; images may be too large'));
+                else if(on)status(tr('محفوظ محليًا · مستند متصل؛ تقسيم الصفحات عند الطباعة','Saved locally · continuous document; paginated on print'));
+            }
+            function queueSave(){clearTimeout(saveTimer);saveTimer=setTimeout(save,450);}
+            function restore(doc){editor.innerHTML=clean(doc.html);documentSource=doc.source;selection=null;image=null;refreshImages();save();}
+            function undo(){if(history.length){future.push(snapshot());restore(history.pop());}}
+            function redo(){if(future.length){history.push(snapshot());restore(future.pop());}}
+            function layout(){
+                if(!paper)return;
+                const d=getPageDimensions(),c=state.cfg;
+                const mt=Number(c.pageMarginTop??c.pageMargin),mr=Number(c.pageMarginRight??c.pageMargin),mb=Number(c.pageMarginBottom??c.pageMargin),ml=Number(c.pageMarginLeft??c.pageMargin),pad=Number(c.framePadding)||0;
+                paper.style.setProperty('--word-width',d.width+'cm');paper.style.setProperty('--word-height',d.height+'cm');
+                paper.style.setProperty('--word-inner-height',Math.max(1,d.height-mt-mb)+'cm');
+                $('word-print-style').textContent=on?'@media print{@page{size:'+d.width+'cm '+d.height+'cm;margin:'+[mt+pad,mr+pad,mb+pad,ml+pad].map(v=>v+'cm').join(' ')+'}}':'';
+                if(on)$('preview-page-count').textContent=tr('مستند متصل','Continuous document');
+            }
+            function importExam(){
+                const source=$('exam-template-source'),holder=document.createElement('div');
+                // Preserve school layout, original question text, diagrams and answers.
+                for(const id of ['exam-header-mount','exam-info-mount','exam-sep-el','exam-questions-container','exam-answer-key-container']){
+                    const n=source.querySelector('#'+id);if(!n||n.style.display==='none')continue;
+                    const clone=n.cloneNode(true);clone.removeAttribute('id');
+                    if(id==='exam-questions-container')prepareQuestionSpaceNodes(clone);
+                    clone.querySelectorAll('.empty-placeholder,.ve-handles,.ve-free-box').forEach(x=>x.remove());
+                    if(clone.innerHTML.trim()||id==='exam-sep-el')holder.append(clone);
+                }
+                const footer=buildFooterHtml();if(footer){const f=document.createElement('div');f.innerHTML=footer;holder.append(f);}
+                editor.innerHTML=clean(holder.innerHTML)||'<p><br></p>';
+                editor.append(document.createElement('p'));editor.lastChild.append(document.createElement('br'));
+                documentSource=state.questionsText;loaded=true;selection=null;image=null;refreshImages();save();
+            }
+            function setMode(value){
+                if(on===value)return;
+                if(value&&!loaded){
+                    try{const saved=JSON.parse(safeGet(KEY)||'null');if(saved&&typeof saved.html==='string'){editor.innerHTML=clean(saved.html);documentSource=saved.source;loaded=true;}}catch(_){}
+                    if(!loaded)importExam();
+                }
+                if(!value)save();
+                on=value;toggle.setAttribute('aria-pressed',String(on));toggle.textContent=on?tr('عودة إلى التنسيق الآلي','Return to automatic layout'):tr('محرر المستند','Document editor');
+                bar.hidden=!on;paper.hidden=!on;$('exam-sheet-root').classList.toggle('word-mode',on);
+                safeSet(MODE,on?'1':'0');layout();refreshImages();
+                if(on){status(tr('اضغط على النص واكتب مباشرة؛ Enter لإنشاء سطر جديد','Click text to edit directly; Enter creates a new paragraph'));editor.focus({preventScroll:true});}
+                else renderExam();
+            }
+            function remember(){
+                if(!on)return;const sel=getSelection();
+                if(sel?.rangeCount&&inside(sel.getRangeAt(0).commonAncestorContainer))selection=sel.getRangeAt(0).cloneRange();
+            }
+            function selectRange(r){
+                if(!r||!inside(r.commonAncestorContainer))return false;
+                editor.focus({preventScroll:true});const sel=getSelection();sel.removeAllRanges();sel.addRange(r);selection=r.cloneRange();return true;
+            }
+            function caret(){
+                if(selection&&selectRange(selection))return selection.cloneRange();
+                const r=document.createRange();r.selectNodeContents(editor);r.collapse(false);selectRange(r);return r;
+            }
+            function insert(n,r=caret()){
+                if(!inside(r.commonAncestorContainer))return false;
+                r.deleteContents();r.insertNode(n);r.setStartAfter(n);r.collapse(true);selectRange(r);return true;
+            }
+            function blocks(){
+                const r=caret(),a=nodeOf(r.startContainer),b=nodeOf(r.endContainer);
+                const selector='p,div,li,td,th,h1,h2,h3,h4,h5,h6,blockquote';
+                const first=a?.closest(selector),last=b?.closest(selector);
+                if(r.collapsed||first===last)return first&&first!==editor?[first]:[];
+                return [...editor.querySelectorAll(selector)].filter(n=>r.intersectsNode(n)&&!Array.from(n.children).some(c=>c.matches(selector)&&r.intersectsNode(c)));
+            }
+            function command(cmd,value){
+                caret();checkpoint();
+                if(cmd==='fontSize'){
+                    const n=Math.max(6,Math.min(96,Number(value)||12));
+                    document.execCommand('fontSize',false,'7');
+                    for(const f of editor.querySelectorAll('font[size="7"]')){f.removeAttribute('size');f.style.fontSize=n+'pt';}
+                }else if(cmd==='lineHeight'||cmd==='rtl'||cmd==='ltr'){
+                    let list=blocks();if(!list.length){document.execCommand('formatBlock',false,'p');list=blocks();}
+                    for(const b of list){if(cmd==='lineHeight')b.style.lineHeight=value;else b.dir=cmd;}
+                }else document.execCommand(cmd,false,value||null);
+                remember();queueSave();
+            }
+            function math(existing){
+                const raw=prompt(tr('المعادلة بصيغة LaTeX','Equation in LaTeX'),existing?decodeURIComponent(existing.dataset.veLatex):'x^{2}');
+                if(raw===null||!raw.trim()||raw.length>2000)return;
+                checkpoint();const span=document.createElement('span');span.className='we-math';span.dataset.veLatex=encodeURIComponent(raw);span.dataset.veDisplay=existing?.dataset.veDisplay||'0';span.contentEditable='false';span.innerHTML=MathEngine.renderLatex(raw,span.dataset.veDisplay==='1');
+                if(existing)existing.replaceWith(span);else insert(span);save();
+            }
+            function refreshImages(){
+                if(!editor)return;
+                if(image&&!editor.contains(image))image=null;
+                const sel=$('word-image-select');sel.innerHTML='';
+                const none=document.createElement('option');none.value='';none.textContent=tr('اختر صورة','Select image');sel.append(none);
+                [...editor.querySelectorAll('img')].forEach((img,i)=>{img.draggable=false;const o=document.createElement('option');o.value=String(i);o.textContent=(i+1)+' · '+(img.alt||tr('صورة','Image')).slice(0,40);sel.append(o);if(img===image)o.selected=true;img.classList.toggle('we-selected',img===image);});
+                const anchor=image?.closest('.we-anchor');$('word-wrap').value=anchor?.dataset.wrap||image?.dataset.wrap||'inline';
+                if(image){$('word-img-width').value=Math.round(image.offsetWidth||parseFloat(image.style.width)||180);$('word-img-x').value=parseFloat(image.style.left)||0;$('word-img-y').value=parseFloat(image.style.top)||0;}
+                for(const id of ['word-wrap','word-img-width','word-img-x','word-img-y'])$(id).disabled=!image;
+                $('word-img-x').disabled=$('word-img-y').disabled=!anchor;
+            }
+            function chooseImage(img){image=img||null;refreshImages();}
+            function addImage(){
+                const r=caret(),picker=document.createElement('input');picker.type='file';picker.accept='image/png,image/jpeg,image/webp,image/gif';
+                picker.onchange=()=>{const f=picker.files?.[0];if(!f)return;if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type)||f.size>1500000){status(tr('اختر صورة أصغر من 1.5 MB','Choose an image under 1.5 MB'));return;}
+                    const reader=new FileReader();reader.onload=()=>{if(!inside(r.commonAncestorContainer))return;checkpoint();const img=document.createElement('img');img.src=String(reader.result);img.alt=f.name;img.style.width='180px';img.draggable=false;insert(img,r);chooseImage(img);save();};reader.readAsDataURL(f);};picker.click();
+            }
+            function setWrap(mode){
+                if(!image)return;checkpoint();const img=image;
+                const width=img.offsetWidth||parseFloat(img.style.width)||180;
+                let anchor=img.closest('.we-anchor');
+                if(anchor){anchor.before(img);anchor.remove();}
+                // Move imported figures out of their layout wrapper when using text wrapping.
+                const old=img.closest('.exam-graphic-box,.exam-graphic-option,.q-side-figure,.exam-graphic-block,.header-logo');
+                if(old&&old!==img){const outer=old.closest('.q-side-figure,.exam-graphic-block,.header-logo')||old;outer.before(img);if(!outer.querySelector('img,svg')&&!outer.textContent.trim())outer.remove();}
+                img.style.cssText='width:'+Math.max(10,width)+'px;height:auto;';img.dataset.wrap=mode;
+                if(mode==='left'||mode==='right'){img.style.cssFloat=mode;img.style.margin='5px 8px';}
+                else if(mode==='block'){img.style.display='block';img.style.clear='both';img.style.margin='8px auto';}
+                else if(mode==='front'||mode==='behind'){
+                    anchor=document.createElement('span');anchor.className='we-anchor';anchor.dataset.wrap=mode;anchor.contentEditable='false';img.before(anchor);anchor.append(img);
+                    img.style.position='absolute';img.style.left='0px';img.style.top='0px';img.style.maxWidth='none';
+                }else{img.style.display='inline-block';img.style.verticalAlign='middle';}
+                refreshImages();save();
+            }
+            function table(){
+                const r=caret(),rows=Number(prompt(tr('عدد الصفوف','Rows'),'3')),cols=Number(prompt(tr('عدد الأعمدة','Columns'),'3'));
+                if(!Number.isInteger(rows)||!Number.isInteger(cols)||rows<1||rows>20||cols<1||cols>12)return;
+                checkpoint();const t=document.createElement('table');t.className='we-new-table';const b=t.createTBody();
+                for(let i=0;i<rows;i++){const row=b.insertRow();for(let j=0;j<cols;j++)row.insertCell().append(document.createElement('br'));}
+                insert(t,r);const next=document.createRange();next.selectNodeContents(t.rows[0].cells[0]);next.collapse(true);selectRange(next);save();
+            }
+            function tableEdit(cmd){
+                const r=caret(),cell=nodeOf(r.startContainer)?.closest('td,th'),t=cell?.closest('table');if(!t||!inside(t))return;
+                checkpoint();if(cmd==='addRow'){const row=t.insertRow(cell.parentElement.rowIndex+1);for(let i=0;i<cell.parentElement.cells.length;i++)row.insertCell().append(document.createElement('br'));}
+                else for(const row of t.rows)row.insertCell(Math.min(cell.cellIndex+1,row.cells.length)).append(document.createElement('br'));save();
+            }
+            function action(cmd){
+                if(cmd==='undo')return undo();if(cmd==='redo')return redo();
+                if(cmd==='import'||cmd==='blank'){
+                    if(!confirm(tr('استبدال المستند الحالي؟ يمكنك التراجع بعد ذلك.','Replace current document? You can undo afterward.')))return;
+                    checkpoint();if(cmd==='import')importExam();else{editor.innerHTML='<p><br></p>';documentSource=null;selection=null;image=null;refreshImages();save();}return;
+                }
+                if(cmd==='math')return math();if(cmd==='image')return addImage();if(cmd==='table')return table();if(cmd==='addRow'||cmd==='addCol')return tableEdit(cmd);
+                if(cmd==='break'){checkpoint();const br=document.createElement('div');br.className='we-break';br.contentEditable='false';insert(br);const para=document.createElement('p');para.append(document.createElement('br'));br.after(para);const r=document.createRange();r.selectNodeContents(para);r.collapse(true);selectRange(r);save();return;}
+                if(cmd==='deleteImage'&&image){checkpoint();(image.closest('.we-anchor')||image).remove();chooseImage(null);save();return;}
+                if(cmd==='moveImage'&&image){const r=caret(),n=image.closest('.we-anchor')||image;if(n.contains(r.commonAncestorContainer))return;checkpoint();insert(n,r);refreshImages();save();return;}
+                command(cmd);
+            }
+            function init(){
+                editor=$('word-edit');paper=$('word-document');bar=$('word-toolbar');toggle=$('word-toggle');
+                toggle.addEventListener('click',()=>setMode(!on));
+                bar.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault();});
+                bar.addEventListener('click',e=>{const b=e.target.closest('button[data-we]');if(b)action(b.dataset.we);});
+                bar.addEventListener('change',e=>{if(e.target.dataset.we&&e.target.value)command(e.target.dataset.we,e.target.value);});
+                $('word-image-select').onchange=e=>chooseImage(e.target.value===''?null:editor.querySelectorAll('img')[Number(e.target.value)]);
+                $('word-wrap').onchange=e=>setWrap(e.target.value);
+                for(const [id,prop] of [['word-img-width','width'],['word-img-x','left'],['word-img-y','top']])$(id).onchange=e=>{if(!image)return;checkpoint();image.style[prop]=Math.max(prop==='width'?10:-2000,Math.min(2000,Number(e.target.value)||0))+'px';refreshImages();save();};
+                document.addEventListener('selectionchange',remember);
+                editor.addEventListener('beforeinput',e=>{if(e.inputType==='historyUndo'||e.inputType==='historyRedo'){e.preventDefault();e.inputType==='historyUndo'?undo():redo();return;}const now=Date.now();if(now-lastTyping>700||e.inputType!=='insertText')checkpoint();lastTyping=now;});
+                editor.addEventListener('input',()=>{remember();queueSave();});
+                editor.addEventListener('paste',e=>{e.preventDefault();const text=e.clipboardData.getData('text/plain');if(text){checkpoint();document.execCommand('insertText',false,text);queueSave();}});
+                editor.addEventListener('drop',e=>e.preventDefault());
+                editor.addEventListener('click',e=>{const img=e.target.closest('img');if(img)chooseImage(img);else if(!e.target.closest('.we-anchor'))chooseImage(null);});
+                editor.addEventListener('dblclick',e=>{const eq=e.target.closest('[data-ve-latex]');if(eq){e.preventDefault();math(eq);}});
+                editor.addEventListener('pointerdown',e=>{const img=e.target.closest('.we-anchor img');if(!img)return;e.preventDefault();chooseImage(img);drag={img,x:e.clientX,y:e.clientY,left:parseFloat(img.style.left)||0,top:parseFloat(img.style.top)||0,before:snapshot(),id:e.pointerId};img.setPointerCapture(e.pointerId);});
+                editor.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const zoom=state.zoomPercent/100||1;drag.img.style.left=drag.left+(e.clientX-drag.x)/zoom+'px';drag.img.style.top=drag.top+(e.clientY-drag.y)/zoom+'px';});
+                editor.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;checkpoint(drag.before);drag=null;refreshImages();save();});
+                editor.addEventListener('pointercancel',()=>{if(drag){drag.img.style.left=drag.left+'px';drag.img.style.top=drag.top+'px';drag=null;refreshImages();}});
+                editor.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey))return;if(e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}else if(e.key.toLowerCase()==='y'){e.preventDefault();redo();}else if(e.key==='Enter'){e.preventDefault();action('break');}});
+                window.addEventListener('pagehide',save);window.addEventListener('beforeprint',()=>{if(on){save();layout();}});
+            }
+            return {init,layout,isActive:()=>on,restoreMode:()=>{if(safeGet(MODE)==='1')setMode(true);}};
+        })();
+
         function initializeApp() {
             loadStoredState();
             syncControlsFromState();
             bindInterface();
             bindPreviewEditor();
             VisualEditor.init();
+            DocumentEditor.init();
             renderImageManager();
             renderExam();
+            DocumentEditor.restoreMode();
         }
 
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initializeApp, { once: true });
