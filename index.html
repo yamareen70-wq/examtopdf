@@ -4599,6 +4599,8 @@ ${SVG_PRESETS.triangle}
         }
 
         function paginatePreviewPages() {
+            // Always paginate at actual paper size; zoom only changes the screen presentation.
+            document.getElementById('preview-zoom-wrapper').style.zoom='1';
             const root = document.getElementById('exam-sheet-root');
             const target = document.getElementById('exam-pages-container');
             const source = document.getElementById('exam-template-source');
