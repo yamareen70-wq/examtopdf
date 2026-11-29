@@ -5716,11 +5716,11 @@ ${requirements || 'إذا لم يحدد المعلم نوع الأسئلة أو 
                         const v=n.getAttribute(k);if(v!==null&&v.length<500)a.setAttribute(k,v);
                     }
                     a.classList.remove('we-selected','solution-selected');
-                    for(const k of n.style){
+                    for(const k of Array.from(n.style)){
                         const v=n.style.getPropertyValue(k);
                         if(v.length<=300&&!/url\s*\(|expression\s*\(|javascript:|@import/i.test(v)&&!(k==='position'&&['fixed','sticky'].includes(v)))a.style.setProperty(k,v);
                     }
-                    if(n.classList.contains('we-break'))a.contentEditable='false';
+                    if(n.classList.contains('we-break')||n.classList.contains('we-anchor'))a.contentEditable='false';
                     for(const child of n.childNodes)visit(child,a);parent.append(a);
                 }
                 for(const n of tpl.content.childNodes)visit(n,result);
@@ -5871,7 +5871,7 @@ ${requirements || 'إذا لم يحدد المعلم نوع الأسئلة أو 
                 if(cmd==='math')return math();if(cmd==='image')return addImage();if(cmd==='table')return table();if(cmd==='addRow'||cmd==='addCol')return tableEdit(cmd);
                 if(cmd==='break'){checkpoint();const br=document.createElement('div');br.className='we-break';br.contentEditable='false';insert(br);const para=document.createElement('p');para.append(document.createElement('br'));br.after(para);const r=document.createRange();r.selectNodeContents(para);r.collapse(true);selectRange(r);save();return;}
                 if(cmd==='deleteImage'&&image){checkpoint();(image.closest('.we-anchor')||image).remove();chooseImage(null);save();return;}
-                if(cmd==='moveImage'&&image){const r=caret(),n=image.closest('.we-anchor')||image;if(n.contains(r.commonAncestorContainer))return;checkpoint();insert(n,r);refreshImages();save();return;}
+                if(cmd==='moveImage'&&image){const r=caret(),n=image.closest('.we-anchor')||image;r.collapse(true);if(n.contains(r.commonAncestorContainer))return;checkpoint();insert(n,r);refreshImages();save();return;}
                 command(cmd);
             }
             function init(){
@@ -5885,10 +5885,15 @@ ${requirements || 'إذا لم يحدد المعلم نوع الأسئلة أو 
                 for(const [id,prop] of [['word-img-width','width'],['word-img-x','left'],['word-img-y','top']])$(id).onchange=e=>{if(!image)return;checkpoint();image.style[prop]=Math.max(prop==='width'?10:-2000,Math.min(2000,Number(e.target.value)||0))+'px';refreshImages();save();};
                 document.addEventListener('selectionchange',remember);
                 editor.addEventListener('beforeinput',e=>{if(e.inputType==='historyUndo'||e.inputType==='historyRedo'){e.preventDefault();e.inputType==='historyUndo'?undo():redo();return;}const now=Date.now();if(now-lastTyping>700||e.inputType!=='insertText')checkpoint();lastTyping=now;});
-                editor.addEventListener('input',()=>{remember();queueSave();});
+                editor.addEventListener('input',()=>{remember();if(image&&!editor.contains(image))chooseImage(null);queueSave();});
                 editor.addEventListener('paste',e=>{e.preventDefault();const text=e.clipboardData.getData('text/plain');if(text){checkpoint();document.execCommand('insertText',false,text);queueSave();}});
                 editor.addEventListener('drop',e=>e.preventDefault());
-                editor.addEventListener('click',e=>{const img=e.target.closest('img');if(img)chooseImage(img);else if(!e.target.closest('.we-anchor'))chooseImage(null);});
+                editor.addEventListener('click',e=>{
+                    const img=e.target.closest('img');if(img)chooseImage(img);else if(!e.target.closest('.we-anchor'))chooseImage(null);
+                    if(e.target===editor&&(!editor.lastElementChild||e.clientY>editor.lastElementChild.getBoundingClientRect().bottom)){
+                        const r=document.createRange();r.selectNodeContents(editor);r.collapse(false);selectRange(r);
+                    }
+                });
                 editor.addEventListener('dblclick',e=>{const eq=e.target.closest('[data-ve-latex]');if(eq){e.preventDefault();math(eq);}});
                 editor.addEventListener('pointerdown',e=>{const img=e.target.closest('.we-anchor img');if(!img)return;e.preventDefault();chooseImage(img);drag={img,x:e.clientX,y:e.clientY,left:parseFloat(img.style.left)||0,top:parseFloat(img.style.top)||0,before:snapshot(),id:e.pointerId};img.setPointerCapture(e.pointerId);});
                 editor.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const zoom=state.zoomPercent/100||1;drag.img.style.left=drag.left+(e.clientX-drag.x)/zoom+'px';drag.img.style.top=drag.top+(e.clientY-drag.y)/zoom+'px';});
