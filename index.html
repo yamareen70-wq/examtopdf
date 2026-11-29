@@ -1703,6 +1703,20 @@ html[data-theme=light]{color-scheme:light}
 .ve-handles button{font-size:11px;padding:2px 5px;border:1px solid #93c5fd;border-radius:4px;background:#eff6ff;color:#1e3a8a;cursor:grab}.ve-handles .ve-resize{cursor:ns-resize;touch-action:none}
 [data-ve-key] table:not(.options-table){border-collapse:collapse;max-width:100%;margin:4px 0}[data-ve-key] table td,[data-ve-key] table th{border:1px solid currentColor;min-width:28px;padding:4px}.ve-inline-image{max-width:100%;max-height:180px;object-fit:contain;vertical-align:middle}
 @media print{.ve-toolbar,.ve-handles,#ve-legacy-toggle{display:none!important}#exam-pages-container [data-ve-key]{outline:none!important}}
+
+.exam-page>.ve-free-box{position:absolute;z-index:4;box-sizing:border-box;min-width:0;color:var(--exam-text-color,#111);background:transparent}
+.ve-free-content{display:block;width:100%;min-height:inherit;box-sizing:border-box;overflow-wrap:anywhere;white-space:pre-wrap;direction:rtl}
+.ve-free-content table{white-space:normal}
+.ve-free-controls{display:none;position:absolute;z-index:5;top:0;left:0;transform:translateY(-100%);gap:3px;direction:ltr}
+.ve-free-controls button{border:1px solid #93c5fd;background:#eff6ff;color:#1e3a8a;padding:2px 6px;border-radius:4px;font-size:12px;touch-action:none}
+.ve-free-move{cursor:move}.ve-free-size{cursor:nwse-resize}
+#exam-pages-container.ve-on .ve-free-box{outline:1px dashed #93c5fd}
+#exam-pages-container.ve-on .ve-free-box:focus-within,#exam-pages-container.ve-on .ve-free-box:hover{outline:2px solid #2563eb}
+#exam-pages-container.ve-on .ve-free-box:focus-within>.ve-free-controls,#exam-pages-container.ve-on .ve-free-box:hover>.ve-free-controls{display:flex}
+#exam-pages-container.ve-on .exam-page{cursor:text}
+#exam-pages-container.ve-placing .exam-page,#exam-pages-container.ve-placing .exam-page *{cursor:crosshair!important}
+.ve-toolbar button[aria-pressed=true]{background:var(--ui-emerald-soft,#dbeafe);outline:2px solid #2563eb}
+@media print{.ve-free-controls{display:none!important}.ve-free-box,.ve-free-content{outline:none!important}}
 </style>
 </head>
 <body>
@@ -2458,7 +2472,7 @@ html[data-theme=light]{color-scheme:light}
                 <span id="preview-page-count" class="page-count-badge">0 صفحات</span>
             </div>
 <div id="ve-toolbar" class="ve-toolbar no-print" hidden role="toolbar" aria-label="Visual exam editor">
-<button type="button" data-ve-cmd="undo" title="تراجع / Undo">↶</button><button type="button" data-ve-cmd="redo" title="إعادة / Redo">↷</button>
+<button type="button" data-ve-cmd="free" aria-pressed="false" title="إدراج في أي مكان / Insert anywhere">+ نص حر / Free text</button><button type="button" data-ve-cmd="undo" title="تراجع / Undo">↶</button><button type="button" data-ve-cmd="redo" title="إعادة / Redo">↷</button>
 <select data-ve-cmd="fontName" aria-label="Font / الخط"><option value="Arial">Arial</option><option value="Tahoma">Tahoma</option><option value="Times New Roman">Times New Roman</option><option value="Amiri">Amiri</option><option value="sans-serif">Sans-serif</option></select>
 <select data-ve-cmd="fontSize" aria-label="حجم الخط / Font size"><option value="">pt</option><option value="8">8</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="14">14</option><option value="16">16</option><option value="18">18</option><option value="20">20</option><option value="24">24</option><option value="28">28</option><option value="32">32</option><option value="36">36</option><option value="48">48</option></select>
 <button type="button" data-ve-cmd="bold" title="عريض / Bold"><b>B</b></button><button type="button" data-ve-cmd="italic" title="مائل / Italic"><i>I</i></button><button type="button" data-ve-cmd="underline" title="تسطير / Underline"><u>U</u></button>
@@ -4624,6 +4638,9 @@ ${SVG_PRESETS.triangle}
                     current.body.appendChild(keyClone);
                 }
             }
+            while(pageIndex < VisualEditor.requiredPages()){
+                current = createPreviewPage(dim,pageIndex++);target.appendChild(current.page);
+            }
             const footerHtml = buildFooterHtml();
             if (footerHtml) {
                 current.footer.innerHTML = footerHtml;
@@ -5159,22 +5176,24 @@ ${requirements || 'إذا لم يحدد المعلم نوع الأسئلة أو 
             const allowed = new Set(['B','STRONG','I','EM','U','S','STRIKE','SPAN','DIV','P','BR','FONT','SUB','SUP','UL','OL','LI','TABLE','TBODY','THEAD','TR','TD','TH']);
             const styles = ['font-family','font-size','font-weight','font-style','text-decoration','text-decoration-line','color','background-color','text-align','line-height','letter-spacing','margin-top','margin-bottom','direction'];
             const cache = new WeakMap(), history = [], future = [];
-            let model = {source:null, edits:{}, order:{}}, enabled=false, active=null, range=null, toolbar, pages, drag=null, resize=null, timer=null, pickingImage=false;
+            let model = {source:null, edits:{}, order:{}, boxes:{}}, enabled=false, active=null, range=null, toolbar, pages, drag=null, resize=null, timer=null, pickingImage=false;
+            let placing=false, freeGesture=null;
+            const emptyBase={original:'',atomList:[],style:'',signature:''};
             let currentLanguage = () => document.documentElement.lang === 'en';
             const tr=(ar,en)=>currentLanguage()?en:ar;
             const copy = x=>JSON.parse(JSON.stringify(x));
             function load(){
-                try { const x=JSON.parse(safeGet(STORAGE)||'null'); if(x && typeof x.source==='string' && x.edits && x.order)model=x; } catch(_){}
+                try { const x=JSON.parse(safeGet(STORAGE)||'null'); if(x && typeof x.source==='string' && x.edits && x.order){model=x;if(!model.boxes||typeof model.boxes!=='object')model.boxes={};} } catch(_){}
             }
             function save(){if(!safeSet(STORAGE,JSON.stringify(model)))status(tr('تعذر الحفظ المحلي؛ صدّر قبل إغلاق الصفحة','Local save failed; export before closing'));}
             function status(s){const el=document.getElementById('ve-status');if(el)el.textContent=s;}
             function checkSource(){
                 if(model.source===state.questionsText)return;
-                if(model.source!==null && (Object.keys(model.edits).length || Object.keys(model.order).length)){
+                if(model.source!==null && (Object.keys(model.edits).length || Object.keys(model.order).length || Object.keys(model.boxes).length)){
                     safeSet('exam_visual_editor_previous_v1',JSON.stringify(model));
                     status(tr('تغيّر النص المستورد؛ بدأت معاينة جديدة، وحُفظت نسخة التنسيق السابقة محليًا','Source changed; previous formatting backed up locally'));
                 }
-                model={source:state.questionsText,edits:{},order:{}};history.length=0;future.length=0;active=null;range=null;save();
+                model={source:state.questionsText,edits:{},order:{},boxes:{}};history.length=0;future.length=0;active=null;range=null;save();
             }
             function snapshot(){return {model:copy(model),spaces:copy(state.solutionSpaces)};}
             function checkpoint(before){history.push(before||snapshot());if(history.length>50)history.shift();future.length=0;}
@@ -5279,8 +5298,54 @@ ${requirements || 'إذا لم يحدد المعلم نوع الأسئلة أو 
                 for(const x of items)if(!sorted.includes(x))sorted.push(x);
                 let i=0;return children.map(x=>x.matches(itemSelector)?sorted[i++]:x);
             }
+            function setPlacing(value){
+                placing=value;pages?.classList.toggle('ve-placing',value);
+                toolbar?.querySelector('[data-ve-cmd=free]')?.setAttribute('aria-pressed',String(value));
+            }
+            function requiredPages(){
+                return Object.values(model.boxes).reduce((max,b)=>Number.isInteger(b.page)&&b.page>=1&&b.page<=200?Math.max(max,b.page):max,1);
+            }
+            const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+            function applyBox(box,data){
+                const x=clamp(Number(data.x)||0,0,95),y=clamp(Number(data.y)||0,0,98);
+                box.style.left=x+'%';box.style.top=y+'%';
+                box.style.width=clamp(Number(data.w)||35,5,100-x)+'%';
+                box.style.minHeight=clamp(Number(data.h)||20,16,Math.max(16,box.parentElement.clientHeight*(100-y)/100))+'px';
+            }
+            function renderBox(id,data,page){
+                if(!page)return null;
+                const box=document.createElement('div');box.className='ve-free-box';box.dataset.freeId=id;
+                const content=document.createElement('div');content.className='ve-free-content';content.dataset.veKey='free:'+id;
+                content.innerHTML=transform(data.html||'',emptyBase,true);
+                const safeStyle=document.createElement('span');
+                for(const k of styles){const v=data.style?.[k];if(typeof v==='string')safeStyle.style.setProperty(k,v);}
+                cleanStyle(safeStyle,content);
+                const controls=document.createElement('div');controls.className='ve-free-controls no-print';controls.contentEditable='false';
+                for(const [cmd,label,title] of [['move','↔',tr('تحريك','Move')],['size','↘',tr('تغيير الحجم','Resize')],['delete','×',tr('حذف المربع','Delete box')]]){
+                    const b=document.createElement('button');b.type='button';b.dataset.freeAction=cmd;b.className='ve-free-'+cmd;b.textContent=label;b.title=title;b.setAttribute('aria-label',title);controls.append(b);
+                }
+                box.append(content,controls);page.append(box);applyBox(box,data);
+                if(enabled){content.contentEditable='true';content.spellcheck=false;}
+                return content;
+            }
+            function createFree(page,e){
+                const rect=page.getBoundingClientRect();if(!rect.width||!rect.height)return;
+                const x=clamp((e.clientX-rect.left)/rect.width*100,0,95),y=clamp((e.clientY-rect.top)/rect.height*100,0,98);
+                const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+                checkpoint();
+                const data={page:Number(page.dataset.page),x,y,w:Math.min(42,100-x),h:20,html:'',style:{}};
+                model.boxes[id]=data;save();setPlacing(false);
+                const el=renderBox(id,data,page);if(!el)return;
+                el.focus({preventScroll:true});const r=document.createRange();r.selectNodeContents(el);r.collapse(true);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);active=el;range=r.cloneRange();
+            }
             function refresh(){
                 if(!pages)return;
+                for(const box of pages.querySelectorAll('.ve-free-box'))box.remove();
+                for(const [id,data] of Object.entries(model.boxes)){
+                    const page=[...pages.querySelectorAll('.exam-page')].find(p=>Number(p.dataset.page)===data.page);
+                    renderBox(id,data,page);
+                }
+                if(!enabled)setPlacing(false);
                 pages.classList.toggle('ve-on',enabled);
                 for(const el of pages.querySelectorAll('[data-ve-key]')){
                     if(enabled){el.setAttribute('contenteditable','true');el.setAttribute('spellcheck','false');}
@@ -5309,7 +5374,14 @@ ${requirements || 'إذا لم يحدد المعلم نوع الأسئلة أو 
             }
             function store(el){
                 if(!el?.dataset.veKey)return;
-                const key=el.dataset.veKey,b=findBase(key);if(!b)return;
+                const key=el.dataset.veKey;
+                if(key.startsWith('free:')){
+                    const data=model.boxes[key.slice(5)];if(!data)return;
+                    data.html=transform(el.innerHTML,emptyBase,false);data.style={};
+                    for(const k of styles){const v=el.style.getPropertyValue(k);if(v)data.style[k]=v;}
+                    save();return;
+                }
+                const b=findBase(key);if(!b)return;
                 const style={};for(const k of styles){const v=el.style.getPropertyValue(k);if(v)style[k]=v;}
                 model.edits[key]={signature:b.signature,html:transform(el.innerHTML,b,false),style};save();
             }
@@ -5394,9 +5466,9 @@ ${requirements || 'إذا لم يحدد المعلم نوع الأسئلة أو 
                 toolbar.addEventListener('click',e=>{
                     const b=e.target.closest('button[data-ve-cmd]');if(!b)return;
                     const cmd=b.dataset.veCmd;
-                    if(cmd==='math')insertMath();else if(cmd==='table')insertTable();else if(cmd==='image')insertImage();else if(cmd==='undo')undo();else if(cmd==='redo')redo();
+                    if(cmd==='free'){setPlacing(!placing);if(placing)status(tr('اضغط أي مكان في الصفحة لإضافة مربع نص','Click anywhere on the page to add a text box'));}else if(cmd==='math')insertMath();else if(cmd==='table')insertTable();else if(cmd==='image')insertImage();else if(cmd==='undo')undo();else if(cmd==='redo')redo();
                     else if(cmd==='reflow')reflow();
-                    else if(cmd==='reset'){if(confirm(tr('إزالة جميع تعديلات المعاينة لهذا النص؟','Remove all visual edits for this source?'))){checkpoint();model.edits={};model.order={};save();reflow();}}
+                    else if(cmd==='reset'){if(confirm(tr('إزالة جميع تعديلات المعاينة لهذا النص؟','Remove all visual edits for this source?'))){checkpoint();model.edits={};model.order={};model.boxes={};save();reflow();}}
                     else if(cmd==='moveUp'||cmd==='moveDown'){
                         const q=active?.closest('[data-question-index]');if(!q)return;
                         const source=[...document.querySelectorAll('#exam-template-source [data-question-index]')].find(x=>x.dataset.questionIndex===q.dataset.questionIndex);
@@ -5405,7 +5477,50 @@ ${requirements || 'إذا لم يحدد المعلم نوع الأسئلة أو 
                 });
                 toolbar.addEventListener('change',e=>{if(e.target.dataset.veCmd && e.target.value)runCommand(e.target.dataset.veCmd,e.target.value);});
                 document.addEventListener('selectionchange',remember);
-                pages.addEventListener('click',e=>{if(enabled&&e.target.closest('[data-question-index]'))e.stopPropagation();},true);
+                pages.addEventListener('click',e=>{
+                    if(!enabled)return;
+                    const page=e.target.closest('.exam-page');if(!page)return;
+                    const control=e.target.closest('[data-free-action]');
+                    if(control){
+                        e.preventDefault();e.stopPropagation();
+                        if(control.dataset.freeAction==='delete'){
+                            const box=control.closest('.ve-free-box');checkpoint();delete model.boxes[box.dataset.freeId];box.remove();active=null;range=null;save();
+                        }
+                        return;
+                    }
+                    if(e.target.closest('.ve-handles')){e.stopPropagation();return;}
+                    if(placing||!e.target.closest('[data-ve-key]')){
+                        e.preventDefault();e.stopPropagation();clearTimeout(timer);createFree(page,e);return;
+                    }
+                    if(e.target.closest('[data-question-index]'))e.stopPropagation();
+                },true);
+                pages.addEventListener('pointerdown',e=>{
+                    const button=e.target.closest('[data-free-action]');if(!enabled||!button||button.dataset.freeAction==='delete')return;
+                    const box=button.closest('.ve-free-box'),data=model.boxes[box.dataset.freeId],page=box.parentElement;
+                    if(!data)return;e.preventDefault();clearTimeout(timer);button.setPointerCapture(e.pointerId);
+                    freeGesture={box,data,page,mode:button.dataset.freeAction,x:e.clientX,y:e.clientY,start:copy(data),before:snapshot(),pointer:e.pointerId};
+                });
+                pages.addEventListener('pointermove',e=>{
+                    const g=freeGesture;if(!g||g.pointer!==e.pointerId)return;
+                    const rect=g.page.getBoundingClientRect();if(!rect.width||!rect.height)return;
+                    const dx=(e.clientX-g.x)/rect.width*100,dy=(e.clientY-g.y)/rect.height*100;
+                    if(g.mode==='move'){
+                        g.data.x=clamp(g.start.x+dx,0,100-g.start.w);
+                        g.data.y=clamp(g.start.y+dy,0,Math.max(0,100-g.box.offsetHeight/g.page.clientHeight*100));
+                    }else{
+                        g.data.w=clamp(g.start.w+dx,5,100-g.data.x);
+                        g.data.h=clamp(g.start.h+dy*g.page.clientHeight/100,16,Math.max(16,g.page.clientHeight*(100-g.data.y)/100));
+                    }
+                    applyBox(g.box,g.data);
+                });
+                function finishFree(e,cancel){
+                    const g=freeGesture;if(!g||g.pointer!==e.pointerId)return;
+                    freeGesture=null;
+                    if(cancel){Object.assign(g.data,g.start);applyBox(g.box,g.data);}
+                    else if(JSON.stringify(g.start)!==JSON.stringify(g.data)){checkpoint(g.before);save();}
+                }
+                pages.addEventListener('pointerup',e=>finishFree(e,false));
+                pages.addEventListener('pointercancel',e=>finishFree(e,true));
                 pages.addEventListener('focusin',remember);
                 pages.addEventListener('focusout',e=>{if(!enabled||pickingImage||!e.target.closest('[data-ve-key]'))return;if(toolbar.contains(e.relatedTarget))return;clearTimeout(timer);timer=setTimeout(()=>{if(!pickingImage&&!pages.contains(document.activeElement)&&!toolbar.contains(document.activeElement))reflow();},250);});
                 let lastInput=0,lastKey='';
@@ -5441,7 +5556,7 @@ ${requirements || 'إذا لم يحدد المعلم نوع الأسئلة أو 
                     checkpoint();const node=document.createElement('span');node.dataset.veLatex=encodeURIComponent(value);node.contentEditable='false';if(atom.dataset.veDisplay==='1')node.dataset.veDisplay='1';node.innerHTML=MathEngine.renderLatex(value,node.dataset.veDisplay==='1');atom.replaceWith(node);store(el);reflow();
                 });
                 pages.addEventListener('keydown',e=>{
-                    if(!enabled||!(e.ctrlKey||e.metaKey))return;
+                    if(!enabled)return;if(e.key==='Escape'&&placing){setPlacing(false);return;}if(!(e.ctrlKey||e.metaKey))return;
                     if(e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}
                     else if(e.key.toLowerCase()==='y'){e.preventDefault();redo();}
                 });
@@ -5449,7 +5564,7 @@ ${requirements || 'إذا لم يحدد المعلم نوع الأسئلة أو 
                 window.addEventListener('beforeprint',()=>{for(const el of pages.querySelectorAll('[contenteditable=true]'))el.setAttribute('contenteditable','false');});
                 window.addEventListener('afterprint',()=>{if(enabled)refresh();});
             }
-            return {init,prepare,prepareFooter,ordered,refresh,flush:()=>{if(enabled)reflow();}};
+            return {init,prepare,prepareFooter,ordered,refresh,requiredPages,flush:()=>{if(enabled)reflow();}};
         })();
 
         function bindPreviewEditor() {
